@@ -1,0 +1,15 @@
+{
+  "name": "Aguakan - Monitoreo de Cloro",
+  "short_name": "Aguakan Cloro",
+  "description": "Reporte de muestreo de cloro y cumplimiento de guardias para operadores de tanques - Recursos Naturales y de Abastecimiento",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eaf6f7",
+  "theme_color": "#0e3a5c",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

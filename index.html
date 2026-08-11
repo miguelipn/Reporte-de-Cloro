@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Aguakan · Recursos Naturales y de Abastecimiento</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e3a5c">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+  :root{
+    --navy:#0e3a5c;
+    --navy-deep:#082943;
+    --teal:#1f8f8c;
+    --aqua:#6cc9d6;
+    --foam:#eaf6f7;
+    --olive:#4a4a3a;
+    --amber:#d99a3d;
+    --danger:#c1483f;
+    --ok:#2f8f5b;
+    --paper:#ffffff;
+    --line:#d8e4e6;
+    font-size:16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:linear-gradient(180deg,var(--foam) 0%,#dcedee 100%);
+    color:var(--olive);
+    min-height:100vh;
+  }
+  header.top{
+    background:linear-gradient(120deg,var(--navy-deep),var(--navy) 60%,var(--teal));
+    color:#fff;
+    padding:14px 16px 16px;
+    box-shadow:0 3px 10px rgba(8,41,67,.25);
+    position:sticky; top:0; z-index:20;
+  }
+  .top-row{display:flex;align-items:center;gap:12px;}
+  .top-row img{height:46px;width:46px;border-radius:12px;background:#fff;padding:4px;object-fit:contain;}
+  .top-titles{display:flex;flex-direction:column;line-height:1.15;}
+  .top-titles .brand{font-size:1.35rem;font-weight:800;letter-spacing:.5px;}
+  .top-titles .dept{font-size:.72rem;text-transform:uppercase;letter-spacing:1.5px;opacity:.85;margin-top:2px;}
+  .logout{margin-left:auto;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;padding:6px 12px;border-radius:8px;font-size:.8rem;cursor:pointer;}
+  main{max-width:720px;margin:0 auto;padding:16px 14px 60px;}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(14,58,92,.06);}
+  h2.section{font-size:1rem;text-transform:uppercase;letter-spacing:.6px;color:var(--navy);margin:0 0 10px;border-left:4px solid var(--teal);padding-left:8px;}
+  label{display:block;font-size:.82rem;font-weight:600;color:var(--navy-deep);margin:10px 0 4px;}
+  select, input[type=text], input[type=password], input[type=number], input[type=date]{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:.95rem;background:#fbfdfd;
+  }
+  input[type=file]{width:100%;padding:8px;border:1px dashed var(--aqua);border-radius:9px;background:#f4fbfc;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--teal);color:#fff;border:none;padding:11px 16px;border-radius:9px;
+    font-size:.92rem;font-weight:700;cursor:pointer;margin-top:12px;width:100%;
+    transition:transform .08s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn.secondary{background:var(--navy);}
+  .btn.outline{background:#fff;color:var(--teal);border:1.5px solid var(--teal);}
+  .btn.amber{background:var(--amber);}
+  .btn.danger{background:var(--danger);}
+  .btn.small{width:auto;padding:7px 12px;font-size:.8rem;margin-top:0;}
+  .row{display:flex;gap:8px;}
+  .row > *{flex:1;}
+  .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px;}
+  .tab{flex:0 0 auto;padding:8px 14px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:.82rem;font-weight:700;color:var(--navy);cursor:pointer;white-space:nowrap;}
+  .tab.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.72rem;font-weight:700;}
+  .pill.ok{background:#e4f5ea;color:var(--ok);}
+  .pill.warn{background:#fbeee0;color:var(--amber);}
+  .pill.bad{background:#fbe9e7;color:var(--danger);}
+  table{width:100%;border-collapse:collapse;font-size:.82rem;}
+  th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;}
+  th{color:var(--navy);font-size:.72rem;text-transform:uppercase;letter-spacing:.4px;}
+  .list-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);gap:8px;}
+  .list-item:last-child{border-bottom:none;}
+  .muted{color:#7a7a68;font-size:.8rem;}
+  .thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--line);}
+  .hidden{display:none !important;}
+  .center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70vh;text-align:center;gap:14px;}
+  .center img.logo-big{width:110px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.15));}
+  .bignote{font-size:.85rem;color:#7a7a68;max-width:320px;}
+  .compliance-bar{height:10px;border-radius:6px;background:#e4ecec;overflow:hidden;margin-top:4px;}
+  .compliance-bar > div{height:100%;background:linear-gradient(90deg,var(--teal),var(--aqua));}
+  .field-note{font-size:.72rem;color:#8a8a76;margin-top:3px;}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy-deep);color:#fff;padding:10px 18px;border-radius:10px;font-size:.85rem;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:99;}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<div id="toast-root"></div>
+
+<script>
+const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOEAAADhCAMAAAAJbSJIAAAA/FBMVEX///89OS4gsckASZYAkNKBxesrJRU5NClfXFUsJxcvKhzOzswArMbGxcMzLiHx8fAyLiCwr6zU09JCPjMAitDt7ewANY6YlpJ7eHPb29qAfngAOI8AQZMARpV3weonIQ+5uLVraWJYVU0jHQYAh88eFwDj4uFMSD8AAAAAMo3y+f3j9Pdiw9WJh4KSkIzj6vLW3utmhbVCa6e/zN++3fCXrMxlsd/N5fSoudOu2PLc7vl6uOG+5ex2ytqv3uiN0N51kLsoWp+FnMIMUJoAJonK0+OywtmOo8ZMp9sWl9WOxOY5n9hcfrGfy+k5ZaQeVZxHu9C44uvQ7PEUCQAEOGr8AAAJq0lEQVR4nO2aCVvaShfHg9rEhLBvKkuAIFwDWK24gCIur61L7av2+3+XOzNnsk0oBrpAes/veW4vySw5/5wzZ86klSQEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQf7TWAd3R4S7j8s25Hfw8fPVt8peGSiWrw/PDpZt0q/k4Oa2XK5U112q1Up5/eZvEXl8+z/qvErFp5GorBSvPy/buJ/n45frw+Ozo7u7o8/HN5+qRb/Karl6tmwLf5aPlu/y4MttWdB4fbck034bR5+Kfo17h8s26ZdzdFvxLcjK+t+SclwOi/6cU4zyarQGj/cPGxsbD/ePp+7dM7/E9eLN8iz8OQb3+Xx+A8i3Ns4dkUeCxPLVEq1cnOGDrc6m9TTgbX+DxNOAPqbxfgTNx2UhUI+Xa+78nLem6GMaH6HDV39GXd87Wq7BczIiDswzghLzT6wMsKpiFWe9N+sKMWi1Nk6eB6eD4fPJxhRnskj9LMRp5euyzQ7Pc+vEszWcngQ05lnzN78T18uRidPHp5H/RjegMU973An5tHq7FHPn5/E5eG8QCFS66D6JToxGbTMcTbtrPflzTv6e3DwSVmL1/3/Y1oU47f6g4d4vsTUk94QNIxor0ZvyLV/+fxLilNy6ESRWI5ROpdHwQ43w4fnUlmkJyYbs/AdCmK7vRWZPHH2ofeDUakNu9qAVcOK6mGsi8uXGenb0gUiu8cTvRFKFHwoKK9E48I8+BGEJduR34gk5KIoLMRLZdFSborDGjk33YpgGFmIxAgtxqkAuceDbMVpkYxHKmvXy6n96s6bqoxJJoFo+hXQhXosLcfXLGpY94T8R0vpAdLkKh8FTYmXlv9gMa4+DkUU3+9PHWtCJ9/kTd8/IkwL2SlR4tWwF7zB69mQKIafWiMvO8+duuqEKj8VkuurbhT8TCmuSFDHP+SdplPdE6Vml6tv1o3QMpgh5le6I5GRox2mLnIPPyrdWJUo+FAmkmif6lebcLds+l8vSF4/ElV+HfrrSkMRmzROl0mlrI38OK5EsSXLOL5cPpKgq7Pb0ixFJL06osur00a3c6OXHcuULCVVXYYQ+m070tbWeRENzwHOpNX6R6GcqlmlaD/At4JaWop8cL0biDAz0iMA1/Y06UQInDru6TiVaj08PDyf25/2rCi3Ubu18WozMP9QYU4EEaVAbch9aVHJP7HhXrH4iFTh3YvV6GcYuwisXuPZCD8M1dgx+odf6WOz6rUo/sfH6NDrLcM3lUrJOT0fSBb/UL4WuB3vrlS928VZeirULMNFdhbrem0zGa84d/U3ofEwkcoHFiHzE8LkQVPmuxEPu8R7PM9H5q+BXXZToR+x/d12sVCvliHzypoxnC1x7CYy4u/l6eAZ/6fbHrV2EdwRO2TMcLn70yXy1eCdIZ0jsBt27iljvKiSIGZXR1V//tLELEUqhPg6uuAs9kIRWlDAKyT45Eb4IjPVAObCqhBHINPYuncTyxirZZVo9Dz2wP5TItd6YlDwvrCjQL5ZteVgu6dGwOwkVrN538eNNZNXo6mu6xV05B3o09kJGj1nbDetELjAqaYbyprOICx2nTGB0YpTSA4/M5cNl2zwfdCVesi08NNEouV0uQeI4dD6NUJbhEG36hH9yC0H0BDJt+oslvYSSGEWB3H2vIQKVvohoQjcLvde9eE/gZNmGLs4FrTb18cWsrxr69JNiZGAhOiNM9bUoFTJT6Y5nnDECR8RoYk2mH6TI6TAanyzC0J286BRHG/k5fv0b3Oele3E5GfcI5MB7+fa3qUMQBPnvUUhk9vv9/n6p3p7WnMrWWXu/lElsp3xNCcC5jsO1p1Obz51JtL03Gdv29TZc150nxjMl9sB61ve8BJmqFPfcyMLAwmx5pY4ha0mGaig7WX9zttRUDRXa0xr52em7glK7KkE2nBsdg974bs/R3s8ZajpNx5Khsb4tKcPG7e7b3UyVDSvx1qZjkGZoDedxcU2mRhg5V+MWG/ndKzrA/m5aiVHgz1jS3PS8kUzOSPIGG4W8hx1uakqDW07/TdZZ5gp3dpMx/9wNcEmGjUuW7PfC2pNb0CZr3CD+P7nDp7OnUXYzjkJ43iyFmyobpGq5Tk6RWX8lbcdTIqYqXJScVqg0LQmPaIRR2GGtipomcydh7mQsFVS4BZM24Y0bbEpNjXU6iswfB27UnLds2n59X+E+jMrBytlugKAYbzTh0uiUEgXaIdWu92OGojlhMlPhVpq1daBztqm4OnwKSzK8V2ZC3QSBGXbV7sMDDBZWaTeQdrMhFaZgPtVZezBertPfOzI8rOMfH98sueNnKGzzudv+vkZcUBiHfgYEPgSs5oQhvPNk36MQerTDKYyDCNlJWJ4J6zxcdn44erbCuiq0eYz3KNzWvIGYgkGuySWI046rUGFGKxDuCyukqvgLa8wQOFNhRmwDhemS06Y0SvubBvzini7IUxXGcq5CDbwO4T6Hwm1Ge9NRmAUXys6eVdByPpRSWIUw93YnJigkGQwStdLIxOElFxwfcoP6QYUpKUMlJhvzKfzHYEA+pgp5kKlO3wJIdkiHVViAuWV3mN3mQNL0LnOjq7BjslF8u/ErlErUFrp+5lBoeh9IFSb4s5zNsfBd48ypMOWb2+dDNp3KNykz61XY9G3DgkKJ5VijNJcPZYbrQ25X0q47pFTdBh6q1kP7EOYOKLT3w3bD2Ug8PjQ8BgUUSg3qXLPeD68wnqVsu+uQ78Mxoy4O4ouf7l8Bhc1p6xDmzgbWoVPTtCHd5HzrEAwCCUGF8KRkx+7+vkKOJ5emeLlm9H3Fb2ELxrD0zpO74YSy4j7x/VwqKux4FfpfZ1ChlHPDeEGFUpsXrEmtzzOdlErs8LVvZjyPUexSlvvdTP0BhQW3YF5UoZRq2rlVNjqNra0GOTkkuWheGNZ3QYa82d/vN6Bqjcls7f5uhdK2k9wXVkgE5OylrjDgp6Y66YdsTfxmku9tJCfC6N+u0K73Zis0mOGGqzBJrz2VWqJhktOMHQ/0fGF2Mt6F2d7a1ZJuu2Y2+eMyMps76VFIUUtOm+YoNFkTzTTcIFehCq+W/oafqvv0hAk13fcfn4CzzU1K0xm0A9f73k7xzFYzphmmKSudxn49MFuq3t/MaaZpqrHmVsY5ydf53E6/BlxnnLamXV+3oWuDLgzo5BwFMnBjk/4WjSUvZCdnmGpz5gE4LCnKex1+xYPmZUmPRRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQRAEQTz8CwzdDM4E4lxWAAAAAElFTkSuQmCC";
+
+// ---------- State ----------
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwq7Rf68RZTOg5BhPvcs2n6-GFyicn1SJAt0sskEDIgFe9j4HvXKPWXxby4NBsd0On7Rg/exec";
+const LOCAL_DB_KEY = 'aguakan_db_cache_v2';
+const PENDING_KEY = 'aguakan_registros_pendientes_v2';
+let DB = { operadores: [], tanques: [], tanqueAsignaciones: [], asignaciones: [], registros: [], vehiculos: [], vehiculoUsos: [], vehiculoDanos: [], vehiculoCargas: [], config: {} };
+let session = null; // {tipo:'admin'} | {tipo:'operador', id}
+let adminTab = 'operadores';
+let operadorSubTab = 'cloro';
+let syncEnCurso = false;
+
+const uid = () => Math.random().toString(36).slice(2,9);
+
+function pendientesLocales(){
+  try{ return JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); }catch(e){ return []; }
+}
+function guardarPendientesLocales(arr){
+  try{ localStorage.setItem(PENDING_KEY, JSON.stringify(arr)); }catch(e){/* almacenamiento lleno u otro error, se ignora */}
+}
+function cachearDBLocal(){
+  try{ localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(DB)); }catch(e){/* ignorar */}
+}
+
+function toast(msg){
+  const root = document.getElementById('toast-root');
+  const el = document.createElement('div');
+  el.className='toast'; el.textContent=msg;
+  root.appendChild(el);
+  setTimeout(()=>el.remove(), 4200);
+}
+
+// ---------- Storage (Google Apps Script como base de datos compartida, con respaldo local) ----------
+async function load(){
+  let remoteOk = false;
+  try{
+    const res = await fetch(APPS_SCRIPT_URL + '?action=loadDB', { method:'GET' });
+    const remote = await res.json();
+    if(remote && typeof remote === 'object' && !remote.error && Array.isArray(remote.operadores || [])){
+      DB = remote;
+      remoteOk = true;
+    }
+  }catch(e){
+    remoteOk = false;
+  }
+  if(!remoteOk){
+    // Sin servidor disponible: usamos el último respaldo guardado en este dispositivo
+    try{
+      const cache = JSON.parse(localStorage.getItem(LOCAL_DB_KEY) || 'null');
+      if(cache) DB = cache;
+      toast('Sin conexión con el servidor. Trabajando con la última copia guardada en este dispositivo.');
+    }catch(e){
+      toast('No se pudo conectar con el servidor y no hay copia local. Revisa tu internet.');
+    }
+  }
+  if(!DB.config) DB.config = {};
+  DB.config.appsScriptUrl = APPS_SCRIPT_URL;
+  DB.config.correoDestino = DB.config.correoDestino || "M.perez_129@hotmail.com";
+  DB.operadores = DB.operadores || [];
+  DB.tanques = DB.tanques || [];
+  DB.vehiculos = DB.vehiculos || [];
+  DB.vehiculoUsos = DB.vehiculoUsos || [];
+  DB.vehiculoDanos = DB.vehiculoDanos || [];
+  DB.vehiculoCargas = DB.vehiculoCargas || [];
+  DB.tanqueAsignaciones = DB.tanqueAsignaciones || [];
+  DB.asignaciones = DB.asignaciones || [];
+  DB.registros = DB.registros || [];
+  if(!DB.config.grupos){
+    DB.config.grupos = [
+      { id:'g1', nombre:'Guardia 1', operadorA:'', operadorB:'', fechaRef:'', turnoInicialA:'dia' },
+      { id:'g2', nombre:'Guardia 2', operadorA:'', operadorB:'', fechaRef:'', turnoInicialA:'dia' }
+    ];
+  }
+  if(!DB.config.semanaRefFecha) DB.config.semanaRefFecha = '';
+  if(!DB.config.rondas) DB.config.rondas = { dia:['10:00','14:00','18:00'], noche:['22:00','02:00','06:00'] };
+  if(!DB.config.alertasWhatsApp) DB.config.alertasWhatsApp = [];
+  if(!DB.config.alertasTelegram) DB.config.alertasTelegram = [];
+  if(!DB.config.guardiasEnviadas) DB.config.guardiasEnviadas = [];
+  // Reincorporamos a la DB en memoria cualquier registro que quedó pendiente de sincronizar en este dispositivo
+  const pendientes = pendientesLocales();
+  pendientes.forEach(p=>{
+    if(!DB.registros.some(r=>r.id===p.id)) DB.registros.push(p);
+  });
+  cachearDBLocal();
+  if(pendientes.length) sincronizarPendientes();
+  window.addEventListener('online', sincronizarPendientes);
+  setInterval(sincronizarPendientes, 60000);
+}
+
+async function guardarEnServidor(dbAEnviar){
+  const res = await fetch(APPS_SCRIPT_URL, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({ action:'saveDB', data: dbAEnviar })
+  });
+  const json = await res.json();
+  if(!json || !json.ok) throw new Error(json && json.error ? json.error : 'save failed');
+  return true;
+}
+
+// ---------- Fotos: se guardan como archivos privados en Drive, la app las pide bajo demanda ----------
+const FOTO_PLACEHOLDER = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="60" height="60" fill="%23e3ecec"/><text x="30" y="34" font-size="24" text-anchor="middle" fill="%230e3a5c">📷</text></svg>';
+const fotoCacheMemoria = {};
+
+async function obtenerFotoUrl_(fotoId){
+  if(!fotoId) return null;
+  if(fotoCacheMemoria[fotoId]) return fotoCacheMemoria[fotoId];
+  try{
+    const res = await fetch(APPS_SCRIPT_URL + '?action=getFoto&id=' + encodeURIComponent(fotoId));
+    const json = await res.json();
+    if(json && json.ok && json.base64){
+      const url = 'data:' + (json.mimeType||'image/jpeg') + ';base64,' + json.base64;
+      fotoCacheMemoria[fotoId] = url;
+      return url;
+    }
+  }catch(e){ /* sin conexión; se reintentará la próxima vez que se muestre */ }
+  return null;
+}
+
+// Después de insertar HTML con <img data-foto-lazy="ID">, esto NO descarga las fotos
+// automáticamente (eso es lo que hacía lenta la pantalla al abrir): solo prepara cada
+// miniatura para pedir la foto real al servidor cuando el usuario la toque.
+function cargarFotosDiferidas(){
+  document.querySelectorAll('img[data-foto-lazy]').forEach((img)=>{
+    if(img.dataset.fotoWired) return; // ya tiene el listener, no lo dupliques
+    img.dataset.fotoWired = '1';
+    img.style.cursor = 'pointer';
+    img.title = 'Toca para ver la foto';
+    img.addEventListener('click', async ()=>{
+      const fotoId = img.dataset.fotoLazy;
+      if(!fotoId) return;
+      img.style.opacity = '0.4';
+      const url = await obtenerFotoUrl_(fotoId);
+      img.style.opacity = '1';
+      if(url){ img.src = url; img.removeAttribute('data-foto-lazy'); }
+      else toast('No se pudo cargar la foto. Revisa tu conexión e inténtalo de nuevo.');
+    });
+  });
+}
+
+async function subirFotoAlServidor_(dataUrl, nombre){
+  const res = await fetch(APPS_SCRIPT_URL, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({ action:'subirFoto', dataUrl, nombre })
+  });
+  const json = await res.json();
+  if(!json || !json.ok || !json.fotoId) throw new Error(json && json.error ? json.error : 'subirFoto failed');
+  return json.fotoId;
+}
+
+// Devuelve el atributo src/data-foto-lazy correcto para una <img>, según si ya tenemos
+// la imagen en memoria (foto recién tomada por este mismo dispositivo) o hay que pedirla al servidor.
+function imgFotoAttrs_(registroOAlgo, fotoDataUrlLocal, fotoId){
+  if(fotoDataUrlLocal) return `src="${fotoDataUrlLocal}"`;
+  if(fotoId) return `src="${FOTO_PLACEHOLDER}" data-foto-lazy="${fotoId}"`;
+  return `src="${FOTO_PLACEHOLDER}"`;
+}
+
+async function enviarRegistroAlServidor_(datosBase){
+  const res = await fetch(APPS_SCRIPT_URL, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({ action:'addRegistro', registro: datosBase })
+  });
+  const json = await res.json();
+  if(!json || !json.ok || !json.registro) throw new Error(json && json.error ? json.error : 'addRegistro failed');
+  return json.registro;
+}
+
+// save() guarda SIEMPRE localmente primero (nunca se pierde información aunque falle el servidor)
+// y luego intenta sincronizar con Apps Script. Si falla, queda en cola para reintentarse solo.
+async function save(){
+  cachearDBLocal();
+  try{
+    await guardarEnServidor(DB);
+    return true;
+  }catch(e){
+    toast('Guardado en este dispositivo. No se pudo sincronizar con el servidor (revisa tu conexión o la configuración del Apps Script); se reintentará automáticamente.');
+    return false;
+  }
+}
+
+// Reintenta enviar al servidor todo lo que quedó pendiente (registros de cloro que se
+// guardaron sin conexión). Cada uno se reenvía por separado a addRegistro para que el
+// servidor le asigne su hora oficial verificada al momento en que sí llega la señal.
+async function sincronizarPendientes(){
+  if(syncEnCurso) return;
+  syncEnCurso = true;
+  try{
+    const pendientes = pendientesLocales();
+    if(pendientes.length === 0){ syncEnCurso = false; return; }
+    let sincronizados = 0;
+    const restantes = [];
+    for(const p of pendientes){
+      try{
+        const datosBase = { id:p.id, operadorId:p.operadorId, tanqueId:p.tanqueId, cloro:p.cloro, foto:p.foto, lat:p.lat, lng:p.lng };
+        const confirmado = await enviarRegistroAlServidor_(datosBase);
+        DB.registros = DB.registros.map(r => r.id===p.id ? Object.assign({}, confirmado, {foto: p.foto}) : r);
+        sincronizados++;
+      }catch(e){
+        restantes.push(p); // sigue sin conexión para este; se reintenta después
+      }
+    }
+    guardarPendientesLocales(restantes);
+    cachearDBLocal();
+    if(sincronizados>0){
+      toast(`${sincronizados} reporte(s) sincronizado(s) y verificado(s) por el servidor ✓`);
+      if(session) render();
+    }
+  }catch(e){
+    // seguimos sin conexión; se reintentará en el próximo evento 'online' o el próximo intervalo
+  }
+  syncEnCurso = false;
+}
+
+// ---------- Guardia / turno helpers ----------
+function formatFechaLocal(date){
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,'0');
+  const d = String(date.getDate()).padStart(2,'0');
+  return `${y}-${m}-${d}`;
+}
+function horaConfig(clave, porDefecto){
+  const val = (DB.config && DB.config[clave]) || porDefecto;
+  const [h,m] = val.split(':').map(Number);
+  return h*60+m;
+}
+// Determina el turno según los horarios configurados (por defecto 06:00 y 18:00)
+function turnoDeHora(date){
+  const mins = date.getHours()*60 + date.getMinutes();
+  const inicioDia = horaConfig('horaInicioDia','06:00');
+  const inicioNoche = horaConfig('horaInicioNoche','18:00');
+  if(inicioDia < inicioNoche){
+    return (mins >= inicioDia && mins < inicioNoche) ? 'dia' : 'noche';
+  }
+  return (mins >= inicioDia || mins < inicioNoche) ? 'dia' : 'noche';
+}
+function fechaGuardia(date){
+  // Si la hora actual es antes del inicio del turno día, pertenece a la guardia del día anterior
+  const d = new Date(date);
+  const inicioDia = horaConfig('horaInicioDia','06:00');
+  const mins = date.getHours()*60 + date.getMinutes();
+  if(mins < inicioDia) d.setDate(d.getDate()-1);
+  return formatFechaLocal(d);
+}
+function guardiaId(date){ return fechaGuardia(date) + '_' + turnoDeHora(date); }
+// Indica si un registro se hizo dentro de la tolerancia desde el inicio de su turno
+function dentroDeTolerancia(fechaHoraISO, turno){
+  const fh = new Date(fechaHoraISO);
+  const tol = Number((DB.config && DB.config.toleranciaMinutos) || 30);
+  const inicioMin = turno==='dia' ? horaConfig('horaInicioDia','06:00') : horaConfig('horaInicioNoche','18:00');
+  const inicio = new Date(fh);
+  inicio.setHours(Math.floor(inicioMin/60), inicioMin%60, 0, 0);
+  if(fh < inicio) inicio.setDate(inicio.getDate()-1);
+  const minsDesdeInicio = (fh - inicio)/60000;
+  return minsDesdeInicio <= tol;
+}
+
+// ---------- Rotación automática de 15 días (día/noche) entre 2 operadores por grupo ----------
+// Cada grupo de guardia (Dom-Mié / Jue-Sáb) tiene 2 operadores que alternan bloques de 15
+// días entre turno día y turno noche, a partir de una fecha de referencia.
+function grupoDeOperador(operadorId){
+  return (DB.config.grupos || []).find(g => g.operadorA===operadorId || g.operadorB===operadorId) || null;
+}
+// Patrón semanal alterno de los días de cada guardia:
+// Semana tipo A: Guardia 1 = Dom-Mié, Guardia 2 = Jue-Sáb
+// Semana tipo B: Guardia 1 = Dom-Mar, Guardia 2 = Mié-Sáb
+// El tipo de semana alterna cada 7 días a partir de DB.config.semanaRefFecha (una fecha Domingo).
+function tipoSemana(fecha){
+  const refStr = (DB.config && DB.config.semanaRefFecha) || null;
+  if(!refStr) return 'A';
+  const ref = new Date(refStr + 'T00:00:00');
+  const f = new Date(fecha); f.setHours(0,0,0,0);
+  const diffDias = Math.floor((f - ref) / 86400000);
+  const semanaIdx = Math.floor(diffDias / 7);
+  const par = ((semanaIdx % 2) + 2) % 2 === 0;
+  return par ? 'A' : 'B';
+}
+function diasDeGuardia(grupoId, fecha){
+  const t = tipoSemana(fecha);
+  if(t==='A') return grupoId==='g1' ? [0,1,2,3] : [4,5,6];
+  return grupoId==='g1' ? [0,1,2] : [3,4,5,6];
+}
+// Devuelve 'dia' | 'noche' | null (null = ese operador no trabaja ese día, o no está asignado a un grupo)
+function turnoDeOperadorEnFecha(operadorId, fecha){
+  const g = grupoDeOperador(operadorId);
+  if(!g || !g.fechaRef) return null;
+  const dow = fecha.getDay();
+  if(!diasDeGuardia(g.id, fecha).includes(dow)) return null;
+  const ref = new Date(g.fechaRef + 'T00:00:00');
+  const f = new Date(fecha); f.setHours(0,0,0,0);
+  const diffDias = Math.floor((f - ref) / 86400000);
+  const bloque = Math.floor(diffDias / 15);
+  const par = ((bloque % 2) + 2) % 2 === 0; // par de bloques => A conserva su turno inicial
+  const turnoA = par ? g.turnoInicialA : (g.turnoInicialA==='dia' ? 'noche' : 'dia');
+  if(operadorId === g.operadorA) return turnoA;
+  return turnoA==='dia' ? 'noche' : 'dia';
+}
+// Lista de {operadorId, turno} de todos los operadores que tienen guardia programada en una fecha
+function operadoresEnGuardiaFecha(fechaStr){
+  const fecha = new Date(fechaStr + 'T12:00:00');
+  const out = [];
+  (DB.config.grupos || []).forEach(g=>{
+    [g.operadorA, g.operadorB].forEach(opId=>{
+      if(!opId) return;
+      const t = turnoDeOperadorEnFecha(opId, fecha);
+      if(t) out.push({ operadorId: opId, turno: t });
+    });
+  });
+  return out;
+}
+function tanquesDeOperador(operadorId){
+  const asg = (DB.tanqueAsignaciones || []).find(a=>a.operadorId===operadorId);
+  if(!asg) return [];
+  return DB.tanques.filter(t => asg.tanqueIds.includes(t.id));
+}
+
+// ---------- Rondas fijas de muestreo (3 por turno) ----------
+function rondasDeTurno(turno){
+  const cfg = (DB.config && DB.config.rondas) || {};
+  return (cfg[turno] && cfg[turno].length===3) ? cfg[turno] : (turno==='dia' ? ['10:00','14:00','18:00'] : ['22:00','02:00','06:00']);
+}
+// Fecha/hora exacta de una ronda dada, dentro de una guardia (fechaGuardiaStr = fecha que identifica la guardia)
+function fechaHoraRonda(fechaGuardiaStr, turno, rondaHHMM){
+  const inicioMin = turno==='dia' ? horaConfig('horaInicioDia','06:00') : horaConfig('horaInicioNoche','18:00');
+  const [h,m] = rondaHHMM.split(':').map(Number);
+  const rondaMin = h*60+m;
+  const base = new Date(fechaGuardiaStr + 'T00:00:00');
+  if(rondaMin < inicioMin) base.setDate(base.getDate()+1); // la ronda cae después de medianoche (ej. 02:00, 06:00 del turno noche)
+  base.setHours(h, m, 0, 0);
+  return base;
+}
+// Índice (0,1,2) de la ronda "activa" para reportar en este momento, o -1 si ninguna ronda está abierta todavía
+function rondaActivaIndex(fechaGuardiaStr, turno, ahora){
+  const rondas = rondasDeTurno(turno);
+  let activa = -1;
+  rondas.forEach((r, i) => { if(fechaHoraRonda(fechaGuardiaStr, turno, r) <= ahora) activa = i; });
+  return activa;
+}
+function dentroDeToleranciaRonda(fechaHoraISO, fechaGuardiaStr, turno, rondaHHMM){
+  const tol = Number((DB.config && DB.config.toleranciaMinutos) || 30);
+  const objetivo = fechaHoraRonda(fechaGuardiaStr, turno, rondaHHMM);
+  const real = new Date(fechaHoraISO);
+  const minsDif = (real - objetivo) / 60000;
+  return minsDif >= -tol && minsDif <= tol;
+}
+
+// ---------- Render root ----------
+function render(){
+  const app = document.getElementById('app');
+  if(!session){ app.innerHTML = viewLogin(); attachLogin(); return; }
+  if(session.tipo==='admin'){ app.innerHTML = viewAdmin(); attachAdmin(); cargarFotosDiferidas(); return; }
+  app.innerHTML = viewOperador(); attachOperador(); cargarFotosDiferidas();
+}
+
+function header(subtitle){
+  return `
+  <header class="top">
+    <div class="top-row">
+      <img src="${LOGO}" alt="Aguakan">
+      <div class="top-titles">
+        <span class="brand">AGUAKAN</span>
+        <span class="dept">Recursos Naturales y de Abastecimiento</span>
+      </div>
+      ${session ? `<button class="logout" id="btn-logout">Salir</button>` : ''}
+    </div>
+    ${subtitle ? `<div style="margin-top:8px;font-size:.8rem;opacity:.9">${subtitle}</div>` : ''}
+  </header>`;
+}
+
+// ---------- LOGIN ----------
+function viewLogin(){
+  const ops = DB.operadores.map(o=>`<option value="${o.id}">${o.nombre}</option>`).join('');
+  return `
+  ${header('Monitoreo de muestreo de cloro en tanques')}
+  <main>
+    <div class="card center" style="min-height:auto;padding:24px 16px;">
+      <img class="logo-big" id="logo-secret" src="${LOGO}">
+      <h2 class="section" style="border:none;padding:0;">Acceso de operador</h2>
+      <div id="login-op" style="width:100%;text-align:left;">
+        <label>Selecciona tu nombre</label>
+        <select id="op-select">${ops || '<option value="">— Aún no hay operadores registrados —</option>'}</select>
+        <label>PIN</label>
+        <input type="password" id="op-pin" placeholder="4 dígitos" inputmode="numeric">
+        <button class="btn" id="btn-op-login">Entrar</button>
+      </div>
+      <div id="login-admin" class="hidden" style="width:100%;text-align:left;">
+        <label>PIN de administrador</label>
+        <input type="password" id="admin-pin" placeholder="PIN de administrador" inputmode="numeric">
+        <button class="btn secondary" id="btn-admin-login">Entrar al panel</button>
+      </div>
+    </div>
+  </main>`;
+}
+function attachLogin(){
+  let taps = 0, tapTimer = null;
+  const logo = document.getElementById('logo-secret');
+  if(logo) logo.addEventListener('click', ()=>{
+    taps++;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(()=>{ taps = 0; }, 1500);
+    if(taps >= 5){
+      taps = 0;
+      document.getElementById('login-op').classList.add('hidden');
+      document.getElementById('login-admin').classList.remove('hidden');
+    }
+  });
+  document.getElementById('btn-op-login').addEventListener('click', ()=>{
+    const id = document.getElementById('op-select').value;
+    const pin = document.getElementById('op-pin').value.trim();
+    const op = DB.operadores.find(o=>o.id===id);
+    if(!op){ toast('Registra operadores desde el panel de administrador primero'); return; }
+    if(op.pin !== pin){ toast('PIN incorrecto'); return; }
+    session = { tipo:'operador', id: op.id };
+    render();
+  });
+  document.getElementById('btn-admin-login').addEventListener('click', ()=>{
+    const pin = document.getElementById('admin-pin').value.trim();
+    const real = DB.config.adminPin || '1234';
+    if(pin !== real){ toast('PIN incorrecto'); return; }
+    session = { tipo:'admin' };
+    render();
+  });
+}
+
+function attachLogout(){
+  const b = document.getElementById('btn-logout');
+  if(b) b.addEventListener('click', ()=>{ session=null; render(); });
+}
+
+// ---------- OPERADOR VIEW ----------
+function viewOperador(){
+  const op = DB.operadores.find(o=>o.id===session.id);
+  const now = new Date();
+  const fechaG = fechaGuardia(now);
+  const fechaGuardiaActual = new Date(fechaG + 'T12:00:00');
+  const turnoProgramado = turnoDeOperadorEnFecha(op.id, fechaGuardiaActual);
+  const turnoActual = turnoDeHora(now);
+  const enGuardiaAhora = turnoProgramado !== null && turnoProgramado === turnoActual;
+  const tanques = enGuardiaAhora ? tanquesDeOperador(op.id) : [];
+  const misRegistrosHoy = DB.registros.filter(r=>r.operadorId===op.id && r.guardiaId===guardiaId(now));
+  const pendientesCount = pendientesLocales().filter(p=>p.operadorId===op.id).length;
+  const rondas = rondasDeTurno(turnoActual);
+  const rondaIdx = enGuardiaAhora ? rondaActivaIndex(fechaG, turnoActual, now) : -1;
+
+  const tanqueOpts = tanques.map(t=>{
+    const yaHecho = misRegistrosHoy.some(r=>r.tanqueId===t.id && r.ronda===rondaIdx);
+    return `<option value="${t.id}">${t.nombre}${yaHecho?' ✓ ya reportado':''}</option>`;
+  }).join('');
+
+  let mensajeSinGuardia = '';
+  if(!enGuardiaAhora){
+    if(turnoProgramado===null) mensajeSinGuardia = 'Hoy no tienes guardia programada. Si esto no es correcto, contacta al administrador.';
+    else mensajeSinGuardia = `Tu guardia programada es turno ${turnoProgramado==='dia'?'día (06:00–18:00)':'noche (18:00–06:00)'}. Vuelve a intentarlo dentro de tu horario.`;
+  } else if(rondaIdx===-1){
+    mensajeSinGuardia = `Tu primera ronda de hoy es a las ${rondas[0]}. Todavía no inicia.`;
+  }
+
+  const tablaCumplimiento = (enGuardiaAhora && tanques.length>0) ? `
+    <div class="card">
+      <h2 class="section">Cumplimiento por tanque · esta guardia</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:.85rem;">
+        <tr><th style="text-align:left;padding:4px;">Tanque</th>${rondas.map((r,i)=>`<th style="padding:4px;">${r}${i===rondaIdx?' ●':''}</th>`).join('')}</tr>
+        ${tanques.map(t=>`<tr><td style="padding:4px;">${t.nombre}</td>${rondas.map((r,i)=>{
+          const hecho = misRegistrosHoy.some(x=>x.tanqueId===t.id && x.ronda===i);
+          return `<td style="text-align:center;padding:4px;">${hecho?'✅':(i<=rondaIdx?'❌':'—')}</td>`;
+        }).join('')}</tr>`).join('')}
+      </table>
+    </div>` : '';
+
+  const vhOpts = (extra) => `<option value="">${extra}</option>` + DB.vehiculos.map(v=>`<option value="${v.id}">${v.nombre}${v.placas?' ('+v.placas+')':''}</option>`).join('');
+  const misUsos = (DB.vehiculoUsos||[]).filter(u=>u.operadorId===op.id).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,10);
+  const misDanos = (DB.vehiculoDanos||[]).filter(d=>d.operadorId===op.id).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,10);
+  const misCargas = (DB.vehiculoCargas||[]).filter(c=>c.operadorId===op.id).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,10);
+
+  const nav = `<div class="tabs" style="margin-bottom:14px;">
+    <div class="tab ${operadorSubTab==='cloro'?'active':''}" data-ot="cloro">💧 Muestreo de cloro</div>
+    <div class="tab ${operadorSubTab==='vehiculo'?'active':''}" data-ot="vehiculo">🚗 Vehículo</div>
+  </div>`;
+
+  const seccionCloro = operadorSubTab!=='cloro' ? '' : `
+    ${pendientesCount>0 ? `<div class="card" style="background:#fbeee0;border-color:var(--amber);"><span class="pill warn">⏳ ${pendientesCount} reporte(s) esperando conexión para sincronizar</span></div>` : ''}
+    <div class="card">
+      <h2 class="section">Reportar muestreo de cloro ${enGuardiaAhora && rondaIdx>=0 ? `· Ronda ${rondaIdx+1} de ${rondas.length} (${rondas[rondaIdx]})` : ''}</h2>
+      ${!enGuardiaAhora || rondaIdx===-1 ? `<p class="muted">${mensajeSinGuardia}</p>` : tanques.length===0 ? `<p class="muted">No tienes tanques asignados. Contacta al administrador para que te asigne tanques en la pestaña Horarios.</p>` : `
+      <label>Tanque</label>
+      <select id="reg-tanque">${tanqueOpts}</select>
+      <label>Nivel de cloro residual (ppm)</label>
+      <input type="number" step="0.01" min="0" id="reg-cloro" placeholder="Ej. 0.5">
+      <label>Fotografía del muestreo (tanque)</label>
+      <button class="btn outline" id="btn-abrir-camara" type="button">📷 Foto del tanque</button>
+      <div id="foto-preview-wrap" class="hidden" style="margin-top:8px;">
+        <img id="foto-preview" style="width:100%;border-radius:9px;border:1px solid var(--line);">
+      </div>
+      <p class="field-note" id="ubic-status">Obteniendo tu ubicación en segundo plano…</p>
+      <button class="btn" id="btn-guardar-registro" data-ronda="${rondaIdx}">Guardar reporte</button>
+      `}
+    </div>
+
+    <div id="camara-overlay" class="hidden" style="position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;">
+      <video id="camara-video" autoplay playsinline muted style="flex:1;width:100%;object-fit:cover;background:#000;"></video>
+      <canvas id="camara-canvas" class="hidden"></canvas>
+      <div style="padding:16px;background:#000;display:flex;gap:10px;">
+        <button class="btn danger" id="btn-cerrar-camara" type="button" style="flex:1;">Cancelar</button>
+        <button class="btn" id="btn-capturar" type="button" style="flex:2;">⬤ Capturar</button>
+      </div>
+    </div>
+
+    ${tablaCumplimiento}
+
+    <div class="card">
+      <h2 class="section">Mis reportes de esta guardia</h2>
+      ${misRegistrosHoy.length===0 ? `<p class="muted">Sin reportes aún en esta guardia.</p>` :
+        misRegistrosHoy.map(r=>{
+          const t = DB.tanques.find(x=>x.id===r.tanqueId);
+          return `<div class="list-item">
+            <img class="thumb" ${imgFotoAttrs_(null, r.foto, r.fotoId)}>
+            <div style="flex:1">
+              <div><strong>${t?t.nombre:'Tanque'}</strong> — ${r.cloro} ppm ${r.ronda!=null?`· ronda ${r.ronda+1}`:''}</div>
+              <div class="muted">${new Date(r.fechaHora).toLocaleString('es-MX')} ${r.verificadoServidor===false?'· <span style="color:var(--amber);">⏳ sin verificar (offline)</span>':''}</div>
+            </div>
+          </div>`;
+        }).join('')}
+    </div>`;
+
+  const seccionVehiculo = operadorSubTab!=='vehiculo' ? '' : `
+    <div class="card">
+      <h2 class="section">Check-out de vehículo (antes de tu guardia)</h2>
+      <p class="field-note">Selecciona qué vehículo vas a usar en esta guardia — así queda registrado quién lo trae en cada turno.</p>
+      <label>Vehículo</label>
+      <select id="uso-vh">${vhOpts('— Selecciona —')}</select>
+      <label>Fecha</label>
+      <input type="date" id="uso-fecha" value="${formatFechaLocal(new Date())}">
+      <label>Motivo / destino</label>
+      <input type="text" id="uso-motivo" placeholder="Ej. Recorrido de cárcamos zona norte">
+      <label>Notas (opcional)</label>
+      <input type="text" id="uso-notas" placeholder="Observaciones adicionales">
+      <button class="btn" id="btn-add-uso">Guardar uso</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section">Reportar daño o ponchadura</h2>
+      <label>Vehículo</label>
+      <select id="dano-vh">${vhOpts('— Selecciona —')}</select>
+      <label>Tipo</label>
+      <select id="dano-tipo"><option value="dano">Daño</option><option value="ponchadura">Ponchadura</option></select>
+      <label>Fecha</label>
+      <input type="date" id="dano-fecha" value="${formatFechaLocal(new Date())}">
+      <label>Descripción</label>
+      <input type="text" id="dano-desc" placeholder="Ej. Rayón en puerta izquierda">
+      <label>Fotografía del estado</label>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img id="foto-dano-preview" class="hidden" style="width:64px;height:64px;border-radius:8px;object-fit:cover;border:1px solid var(--line);">
+        <button class="btn outline" id="btn-abrir-camara-dano" type="button">📷 Tomar foto</button>
+      </div>
+      <button class="btn" id="btn-add-dano" style="margin-top:12px;">Guardar reporte</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section">Cargar gasolina</h2>
+      <label>Vehículo</label>
+      <select id="carga-vh">${vhOpts('— Selecciona —')}</select>
+      <label>Fecha</label>
+      <input type="date" id="carga-fecha" value="${formatFechaLocal(new Date())}">
+      <label>Kilometraje del odómetro</label>
+      <input type="number" id="carga-km" placeholder="Ej. 45230">
+      <div class="row">
+        <div><label>Litros cargados</label><input type="number" step="0.01" id="carga-litros" placeholder="Ej. 45.5"></div>
+        <div><label>Costo total ($)</label><input type="number" step="0.01" id="carga-costo" placeholder="Ej. 1100"></div>
+      </div>
+      <label>Foto del comprobante (opcional)</label>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img id="foto-carga-preview" class="hidden" style="width:64px;height:64px;border-radius:8px;object-fit:cover;border:1px solid var(--line);">
+        <button class="btn outline" id="btn-abrir-camara-carga" type="button">📷 Tomar foto</button>
+      </div>
+      <button class="btn" id="btn-add-carga" style="margin-top:12px;">Guardar carga</button>
+    </div>
+
+    <div id="camara-overlay" class="hidden" style="position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;">
+      <video id="camara-video" autoplay playsinline muted style="flex:1;width:100%;object-fit:cover;background:#000;"></video>
+      <canvas id="camara-canvas" class="hidden"></canvas>
+      <div style="padding:16px;background:#000;display:flex;gap:10px;">
+        <button class="btn danger" id="btn-cerrar-camara" type="button" style="flex:1;">Cancelar</button>
+        <button class="btn" id="btn-capturar" type="button" style="flex:2;">⬤ Capturar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section">Mis registros recientes</h2>
+      ${(misUsos.length+misDanos.length+misCargas.length)===0 ? '<p class="muted">Aún no has registrado nada.</p>' : `
+      ${misUsos.map(u=>{ const v=DB.vehiculos.find(x=>x.id===u.vehiculoId); return `<div class="list-item"><div style="flex:1">🚗 <strong>${v?v.nombre:'—'}</strong> · Uso<div class="muted">${u.fecha} · ${u.motivo||''}</div></div></div>`; }).join('')}
+      ${misDanos.map(d=>{ const v=DB.vehiculos.find(x=>x.id===d.vehiculoId); return `<div class="list-item">${d.fotoId?`<img class="thumb" src="${FOTO_PLACEHOLDER}" data-foto-lazy="${d.fotoId}">`:''}<div style="flex:1"><strong>${v?v.nombre:'—'}</strong> · ${d.tipo==='ponchadura'?'Ponchadura':'Daño'}<div class="muted">${d.fecha} · ${d.descripcion||''}</div></div></div>`; }).join('')}
+      ${misCargas.map(c=>{ const v=DB.vehiculos.find(x=>x.id===c.vehiculoId); return `<div class="list-item">${c.fotoId?`<img class="thumb" src="${FOTO_PLACEHOLDER}" data-foto-lazy="${c.fotoId}">`:''}<div style="flex:1"><strong>${v?v.nombre:'—'}</strong> · Gasolina · ${c.litros} L · $${c.costo}<div class="muted">${c.fecha} · km ${c.kmOdometro}</div></div></div>`; }).join('')}
+      `}
+    </div>`;
+
+  return `
+  ${header(`Hola, ${op.nombre} · Turno ${turnoActual==='dia'?'día ☀️':'noche 🌙'}`)}
+  <main>
+    ${nav}
+    ${seccionCloro}
+    ${seccionVehiculo}
+  </main>`;
+}
+
+function attachOperador(){
+  attachLogout();
+  document.querySelectorAll('[data-ot]').forEach(t=>t.addEventListener('click', ()=>{ operadorSubTab = t.dataset.ot; render(); }));
+  let ubicacion = null;
+  let fotoDataUrl = null;
+  let camaraStream = null;
+
+  // Captura la ubicación automáticamente en segundo plano, sin pedirla con un botón
+  const ubicStatus = document.getElementById('ubic-status');
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      pos=>{
+        ubicacion = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if(ubicStatus) ubicStatus.textContent = 'Ubicación lista.';
+      },
+      err=>{ if(ubicStatus) ubicStatus.textContent = 'No se pudo obtener la ubicación (se guardará el reporte sin ella).'; },
+      { enableHighAccuracy:true, timeout:10000 }
+    );
+  }
+
+  if(operadorSubTab==='cloro'){
+    const overlay = document.getElementById('camara-overlay');
+    const video = document.getElementById('camara-video');
+    video.addEventListener('click', ()=>{ if(video.paused) video.play().catch(()=>{}); });
+    const canvas = document.getElementById('camara-canvas');
+
+    const btnAbrir = document.getElementById('btn-abrir-camara');
+
+    async function abrirCamara(){
+      if(!window.isSecureContext){
+        toast('La cámara solo funciona con conexión segura (https). Contacta al administrador para publicar la app con https://.');
+        return;
+      }
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+        toast('Este navegador o app no soporta el acceso a la cámara.');
+        return;
+      }
+      try{
+        camaraStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' }, audio:false });
+        video.srcObject = camaraStream;
+        video.muted = true;
+        overlay.classList.remove('hidden');
+        try{ await video.play(); }catch(playErr){ /* algunos WebViews requieren un segundo intento tras el primer toque */ }
+      }catch(e){
+        if(e && e.name==='NotAllowedError') toast('Permiso de cámara denegado. Actívalo en los ajustes de la app/navegador.');
+        else if(e && e.name==='NotFoundError') toast('No se detectó ninguna cámara en este dispositivo.');
+        else toast('No se pudo acceder a la cámara: ' + (e && e.name ? e.name : 'error desconocido'));
+      }
+    }
+    if(btnAbrir) btnAbrir.addEventListener('click', ()=>abrirCamara());
+
+    function cerrarCamara(){
+      if(camaraStream) camaraStream.getTracks().forEach(t=>t.stop());
+      overlay.classList.add('hidden');
+    }
+    const btnCerrar = document.getElementById('btn-cerrar-camara');
+    if(btnCerrar) btnCerrar.addEventListener('click', cerrarCamara);
+
+    const btnCapturar = document.getElementById('btn-capturar');
+    if(btnCapturar) btnCapturar.addEventListener('click', ()=>{
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      fotoDataUrl = dataUrl;
+      document.getElementById('foto-preview').src = dataUrl;
+      document.getElementById('foto-preview-wrap').classList.remove('hidden');
+      cerrarCamara();
+    });
+  }
+
+  if(operadorSubTab==='vehiculo'){
+    let fotoVehiculoDataUrl = null;
+    const overlayVeh = document.getElementById('camara-overlay');
+    const videoVeh = document.getElementById('camara-video');
+    videoVeh.addEventListener('click', ()=>{ if(videoVeh.paused) videoVeh.play().catch(()=>{}); });
+    const canvasVeh = document.getElementById('camara-canvas');
+    let streamVeh = null;
+    let previewIdVeh = 'foto-dano-preview';
+
+    async function abrirCamaraVeh(previewId){
+      previewIdVeh = previewId;
+      if(!window.isSecureContext){ toast('La cámara solo funciona con conexión segura (https).'); return; }
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('Este navegador no soporta el acceso a la cámara.'); return; }
+      try{
+        streamVeh = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' }, audio:false });
+        videoVeh.srcObject = streamVeh;
+        videoVeh.muted = true;
+        overlayVeh.classList.remove('hidden');
+        try{ await videoVeh.play(); }catch(e){}
+      }catch(e){
+        if(e && e.name==='NotAllowedError') toast('Permiso de cámara denegado.');
+        else if(e && e.name==='NotFoundError') toast('No se detectó ninguna cámara.');
+        else toast('No se pudo acceder a la cámara.');
+      }
+    }
+    const btnAbrirDano = document.getElementById('btn-abrir-camara-dano');
+    if(btnAbrirDano) btnAbrirDano.addEventListener('click', ()=>abrirCamaraVeh('foto-dano-preview'));
+    const btnAbrirCarga = document.getElementById('btn-abrir-camara-carga');
+    if(btnAbrirCarga) btnAbrirCarga.addEventListener('click', ()=>abrirCamaraVeh('foto-carga-preview'));
+
+    const cerrarCamaraVeh = () => { if(streamVeh) streamVeh.getTracks().forEach(t=>t.stop()); overlayVeh.classList.add('hidden'); };
+    const btnCerrarVeh = document.getElementById('btn-cerrar-camara');
+    if(btnCerrarVeh) btnCerrarVeh.addEventListener('click', cerrarCamaraVeh);
+    const btnCapturarVeh = document.getElementById('btn-capturar');
+    if(btnCapturarVeh) btnCapturarVeh.addEventListener('click', ()=>{
+      canvasVeh.width = videoVeh.videoWidth;
+      canvasVeh.height = videoVeh.videoHeight;
+      canvasVeh.getContext('2d').drawImage(videoVeh, 0, 0);
+      fotoVehiculoDataUrl = canvasVeh.toDataURL('image/jpeg', 0.85);
+      const prev = document.getElementById(previewIdVeh);
+      if(prev){ prev.src = fotoVehiculoDataUrl; prev.classList.remove('hidden'); }
+      cerrarCamaraVeh();
+    });
+
+    const btnAddUso = document.getElementById('btn-add-uso');
+    if(btnAddUso) btnAddUso.addEventListener('click', async ()=>{
+      const vehiculoId = document.getElementById('uso-vh').value;
+      const fecha = document.getElementById('uso-fecha').value;
+      if(!vehiculoId || !fecha){ toast('Selecciona el vehículo y la fecha'); return; }
+      DB.vehiculoUsos.push({
+        id: uid(), vehiculoId, operadorId: session.id, fecha,
+        motivo: document.getElementById('uso-motivo').value.trim(),
+        notas: document.getElementById('uso-notas').value.trim()
+      });
+      await save(); toast('Uso registrado ✓'); render();
+    });
+
+    const btnAddDano = document.getElementById('btn-add-dano');
+    if(btnAddDano) btnAddDano.addEventListener('click', async ()=>{
+      const vehiculoId = document.getElementById('dano-vh').value;
+      const fecha = document.getElementById('dano-fecha').value;
+      if(!vehiculoId || !fecha){ toast('Selecciona el vehículo y la fecha'); return; }
+      btnAddDano.disabled = true; btnAddDano.textContent = 'Guardando…';
+      let fotoId = null;
+      if(fotoVehiculoDataUrl){
+        try{ fotoId = await subirFotoAlServidor_(fotoVehiculoDataUrl, 'dano_vehiculo'); }
+        catch(e){ toast('No se pudo subir la foto, se guardará el reporte sin foto.'); }
+      }
+      DB.vehiculoDanos.push({
+        id: uid(), vehiculoId, operadorId: session.id, fecha,
+        tipo: document.getElementById('dano-tipo').value,
+        descripcion: document.getElementById('dano-desc').value.trim(),
+        estado: 'pendiente',
+        fotoId
+      });
+      fotoVehiculoDataUrl = null;
+      await save();
+      btnAddDano.disabled = false; btnAddDano.textContent = 'Guardar reporte';
+      toast('Reporte guardado ✓');
+      render();
+    });
+
+    const btnAddCarga = document.getElementById('btn-add-carga');
+    if(btnAddCarga) btnAddCarga.addEventListener('click', async ()=>{
+      const vehiculoId = document.getElementById('carga-vh').value;
+      const fecha = document.getElementById('carga-fecha').value;
+      const km = document.getElementById('carga-km').value;
+      const litros = document.getElementById('carga-litros').value;
+      const costo = document.getElementById('carga-costo').value;
+      if(!vehiculoId || !fecha || !km || !litros || !costo){ toast('Completa vehículo, fecha, kilometraje, litros y costo'); return; }
+      btnAddCarga.disabled = true; btnAddCarga.textContent = 'Guardando…';
+      let fotoId = null;
+      if(fotoVehiculoDataUrl){
+        try{ fotoId = await subirFotoAlServidor_(fotoVehiculoDataUrl, 'comprobante_gasolina'); }
+        catch(e){ toast('No se pudo subir el comprobante, se guardará la carga sin foto.'); }
+      }
+      DB.vehiculoCargas.push({ id: uid(), vehiculoId, operadorId: session.id, fecha, kmOdometro: Number(km), litros: Number(litros), costo: Number(costo), fotoId });
+      fotoVehiculoDataUrl = null;
+      await save();
+      btnAddCarga.disabled = false; btnAddCarga.textContent = 'Guardar carga';
+      toast('Carga registrada ✓');
+      render();
+    });
+  }
+
+
+  const btnGuardar = document.getElementById('btn-guardar-registro');
+  if(btnGuardar) btnGuardar.addEventListener('click', async ()=>{
+    const tanqueId = document.getElementById('reg-tanque').value;
+    const cloro = document.getElementById('reg-cloro').value;
+    if(!cloro){ toast('Ingresa el nivel de cloro'); return; }
+    if(!fotoDataUrl){ toast('Toma la fotografía del muestreo'); return; }
+
+    const idLocal = uid();
+    const datosBase = {
+      id: idLocal,
+      operadorId: session.id,
+      tanqueId,
+      cloro,
+      foto: fotoDataUrl,
+      lat: ubicacion ? ubicacion.lat : null,
+      lng: ubicacion ? ubicacion.lng : null
+    };
+
+    // Registro provisional local, solo para mostrarlo de inmediato mientras se confirma con el
+    // servidor. La hora y la ronda "oficiales" siempre las define el servidor, nunca el celular,
+    // para que no se pueda adelantar/atrasar el reloj del teléfono y fingir varias rondas de golpe.
+    const now = new Date();
+    const turno = turnoDeHora(now);
+    const fechaG = fechaGuardia(now);
+    const ronda = Number(btnGuardar.dataset.ronda);
+    const rondaHora = rondasDeTurno(turno)[ronda];
+    const registroProvisional = Object.assign({}, datosBase, {
+      fechaHora: now.toISOString(),
+      guardiaId: guardiaId(now),
+      ronda,
+      aTiempo: rondaHora ? dentroDeToleranciaRonda(now.toISOString(), fechaG, turno, rondaHora) : true,
+      verificadoServidor: false
+    });
+    DB.registros.push(registroProvisional);
+    cachearDBLocal();
+    toast('Reporte guardado ✓');
+    render();
+
+    try{
+      const confirmado = await enviarRegistroAlServidor_(datosBase);
+      DB.registros = DB.registros.map(r => r.id===idLocal ? Object.assign({}, confirmado, {foto: datosBase.foto}) : r);
+      cachearDBLocal();
+      render();
+    }catch(e){
+      const pendientes = pendientesLocales();
+      pendientes.push(registroProvisional);
+      guardarPendientesLocales(pendientes);
+      toast('Guardado en tu celular. Se sincronizará solo cuando recuperes señal.');
+    }
+  });
+}
+
+// ---------- ADMIN VIEW ----------
+function viewAdmin(){
+  return `
+  ${header('Panel de administrador')}
+  <main>
+    <div class="tabs">
+      <div class="tab ${adminTab==='dashboard'?'active':''}" data-at="dashboard">Dashboard</div>
+      <div class="tab ${adminTab==='operadores'?'active':''}" data-at="operadores">Operadores</div>
+      <div class="tab ${adminTab==='tanques'?'active':''}" data-at="tanques">Tanques</div>
+      <div class="tab ${adminTab==='vehiculos'?'active':''}" data-at="vehiculos">Vehículos</div>
+      <div class="tab ${adminTab==='horarios'?'active':''}" data-at="horarios">Horarios</div>
+      <div class="tab ${adminTab==='reportes'?'active':''}" data-at="reportes">Reportes PDF</div>
+      <div class="tab ${adminTab==='config'?'active':''}" data-at="config">Configuración</div>
+    </div>
+    <div id="admin-body">${adminTab==='dashboard'?tplDashboard():adminTab==='operadores'?tplOperadores():adminTab==='tanques'?tplTanques():adminTab==='vehiculos'?tplVehiculos():adminTab==='horarios'?tplHorarios():adminTab==='reportes'?tplReportes():tplConfig()}</div>
+  </main>`;
+}
+
+function calcularCumplimientoPorTanque(fechaInicio, fechaFin){
+  const resultado = {};
+  DB.tanques.forEach(t=> resultado[t.id] = {tanque:t, esperados:0, hechos:0});
+  let cursor = new Date(fechaInicio+'T12:00:00');
+  const fin = new Date(fechaFin+'T12:00:00');
+  let guardas = 0;
+  while(cursor <= fin && guardas < 400){
+    const fStr = formatFechaLocal(cursor);
+    operadoresEnGuardiaFecha(fStr).forEach(a=>{
+      const rondas = rondasDeTurno(a.turno);
+      const gId = fStr+'_'+a.turno;
+      tanquesDeOperador(a.operadorId).forEach(t=>{
+        if(!resultado[t.id]) return;
+        resultado[t.id].esperados += rondas.length;
+        const hechosTanque = DB.registros.filter(r=>r.tanqueId===t.id && r.operadorId===a.operadorId && r.guardiaId===gId).length;
+        resultado[t.id].hechos += Math.min(hechosTanque, rondas.length);
+      });
+    });
+    cursor.setDate(cursor.getDate()+1);
+    guardas++;
+  }
+  return Object.values(resultado).map(x=>({...x, pct: x.esperados ? Math.round(x.hechos/x.esperados*100) : (x.hechos?100:0)}));
+}
+
+function tplDashboard(){
+  const hoy = formatFechaLocal(new Date());
+  const asigs = operadoresEnGuardiaFecha(hoy);
+  const filas = asigs.map(a=>{
+    const op = DB.operadores.find(o=>o.id===a.operadorId);
+    const total = tanquesDeOperador(a.operadorId).length;
+    const hechos = DB.registros.filter(r=>r.operadorId===a.operadorId && r.guardiaId===(hoy+'_'+a.turno)).length;
+    const pct = total? Math.min(100, Math.round(hechos/total*100)) : (hechos?100:0);
+    return {op, a, total, hechos, pct};
+  });
+  const pendCount = pendientesLocales().length;
+
+  // Cumplimiento por tanque en la guardia que está corriendo AHORA MISMO
+  const now = new Date();
+  const fechaG = fechaGuardia(now);
+  const turnoAhora = turnoDeHora(now);
+  const rondasAhora = rondasDeTurno(turnoAhora);
+  const asigsAhora = operadoresEnGuardiaFecha(fechaG).filter(a=>a.turno===turnoAhora);
+  const filasTanque = [];
+  asigsAhora.forEach(a=>{
+    const op = DB.operadores.find(o=>o.id===a.operadorId);
+    tanquesDeOperador(a.operadorId).forEach(t=>{
+      const gId = fechaG+'_'+turnoAhora;
+      const regs = DB.registros.filter(r=>r.tanqueId===t.id && r.operadorId===a.operadorId && r.guardiaId===gId);
+      filasTanque.push({tanque:t, op, regs});
+    });
+  });
+
+  const rangoFin = hoy;
+  const rangoInicioDate = new Date(); rangoInicioDate.setDate(rangoInicioDate.getDate()-6);
+  const rangoInicio = DB.config._dashRangoInicio || formatFechaLocal(rangoInicioDate);
+  const rangoFinVal = DB.config._dashRangoFin || rangoFin;
+  const cumplTanque = calcularCumplimientoPorTanque(rangoInicio, rangoFinVal);
+
+  return `
+  ${pendCount>0 ? `<div class="card" style="background:#fbeee0;border-color:var(--amber);"><span class="pill warn">⏳ ${pendCount} reporte(s) de este dispositivo esperando sincronizar</span></div>` : ''}
+  <div class="card">
+    <h2 class="section">Cumplimiento de hoy (${hoy})</h2>
+    ${filas.length===0 ? '<p class="muted">No hay operadores asignados para hoy. Configura horarios en la pestaña Horarios.</p>' :
+      filas.map(f=>`
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;">
+          <strong>${f.op?f.op.nombre:'—'}</strong>
+          <span class="pill ${f.pct>=100?'ok':f.pct>0?'warn':'bad'}">${f.pct}% · turno ${f.a.turno}</span>
+        </div>
+        <div class="compliance-bar"><div style="width:${f.pct}%"></div></div>
+        <div class="muted">${f.hechos} de ${f.total} tanques reportados</div>
+      </div>`).join('')}
+  </div>
+  <div class="card">
+    <h2 class="section">Cumplimiento por tanque · guardia en curso (turno ${turnoAhora})</h2>
+    ${filasTanque.length===0 ? '<p class="muted">No hay operadores en guardia en este momento.</p>' : `
+    <table style="width:100%;border-collapse:collapse;font-size:.85rem;">
+      <tr><th style="text-align:left;padding:4px;">Tanque</th><th style="text-align:left;padding:4px;">Operador</th>${rondasAhora.map(r=>`<th style="padding:4px;">${r}</th>`).join('')}</tr>
+      ${filasTanque.map(f=>`<tr><td style="padding:4px;">${f.tanque.nombre}</td><td style="padding:4px;">${f.op?f.op.nombre:'—'}</td>${rondasAhora.map((r,i)=>{
+        const reg = f.regs.find(x=>x.ronda===i);
+        return `<td style="text-align:center;padding:4px;">${reg?'✅':'❌'}</td>`;
+      }).join('')}</tr>`).join('')}
+    </table>`}
+  </div>
+  <div class="card">
+    <h2 class="section">Cumplimiento por tanque · histórico</h2>
+    <div class="row">
+      <div><label>Desde</label><input type="date" id="dash-rango-inicio" value="${rangoInicio}"></div>
+      <div><label>Hasta</label><input type="date" id="dash-rango-fin" value="${rangoFinVal}"></div>
+    </div>
+    <button class="btn small" id="btn-dash-rango" style="margin:8px 0;">Actualizar</button>
+    <table style="width:100%;border-collapse:collapse;font-size:.85rem;">
+      <tr><th style="text-align:left;padding:4px;">Tanque</th><th style="padding:4px;">Cumplimiento</th><th style="padding:4px;">Muestreos</th></tr>
+      ${cumplTanque.map(c=>`<tr><td style="padding:4px;">${c.tanque.nombre}</td><td style="text-align:center;padding:4px;"><span class="pill ${c.pct>=100?'ok':c.pct>0?'warn':'bad'}">${c.pct}%</span></td><td style="text-align:center;padding:4px;">${c.hechos} / ${c.esperados}</td></tr>`).join('') || '<tr><td colspan="3" class="muted" style="padding:4px;">Sin tanques registrados.</td></tr>'}
+    </table>
+  </div>
+  <div class="card">
+    <h2 class="section">Últimos reportes recibidos</h2>
+    ${DB.registros.slice(-8).reverse().map(r=>{
+      const op = DB.operadores.find(o=>o.id===r.operadorId);
+      const t = DB.tanques.find(x=>x.id===r.tanqueId);
+      const mapsLink = (r.lat!=null && r.lng!=null) ? `<a href="https://maps.google.com/?q=${r.lat},${r.lng}" target="_blank" style="color:var(--teal-dark);">Ver ubicación en Maps</a>` : '<span class="muted">Sin ubicación</span>';
+      return `<div class="list-item">
+        <img class="thumb" ${imgFotoAttrs_(null, r.foto, r.fotoId)}>
+        <div style="flex:1">
+          <div><strong>${op?op.nombre:'—'}</strong> · ${t?t.nombre:'—'} · ${r.cloro} ppm ${r.verificadoServidor===false?'<span style="color:var(--amber);">· ⏳ sin verificar</span>':''}</div>
+          <div class="muted">${new Date(r.fechaHora).toLocaleString('es-MX')}</div>
+          <div style="font-size:.8rem;">${mapsLink}</div>
+        </div>
+      </div>`;
+    }).join('') || '<p class="muted">Sin reportes todavía.</p>'}
+  </div>`;
+}
+
+function tplOperadores(){
+  const infoAsignacion = (o) => {
+    const g = grupoDeOperador(o.id);
+    const tanques = tanquesDeOperador(o.id);
+    if(!g) return '<span class="pill warn">Sin grupo de guardia asignado</span>';
+    const rol = g.operadorA===o.id ? 'Operador A' : 'Operador B';
+    const tk = tanques.length ? `${tanques.length} cárcamo(s)` : 'sin cárcamos asignados';
+    return `<span class="pill ok">${g.nombre} · ${rol}</span> <span class="pill" style="background:#eef0ee;color:#5a5a4a;">${tk}</span>`;
+  };
+  return `
+  <div class="card">
+    <h2 class="section">Nuevo operador</h2>
+    <label>Nombre completo</label>
+    <input type="text" id="new-op-nombre" placeholder="Ej. Juan Pérez">
+    <label>PIN de acceso (4 dígitos)</label>
+    <input type="text" id="new-op-pin" placeholder="0000" inputmode="numeric">
+    <label>Foto de perfil (aparece en su resumen de cumplimiento)</label>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img id="foto-perfil-preview" class="hidden" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--teal);">
+      <button class="btn outline" id="btn-abrir-camara-perfil" type="button">🤳 Tomar foto</button>
+    </div>
+    <button class="btn" id="btn-add-op" style="margin-top:12px;">Agregar operador</button>
+  </div>
+
+  <div id="camara-overlay" class="hidden" style="position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;">
+    <video id="camara-video" autoplay playsinline muted style="flex:1;width:100%;object-fit:cover;background:#000;"></video>
+    <canvas id="camara-canvas" class="hidden"></canvas>
+    <div style="padding:16px;background:#000;display:flex;gap:10px;">
+      <button class="btn danger" id="btn-cerrar-camara" type="button" style="flex:1;">Cancelar</button>
+      <button class="btn" id="btn-capturar" type="button" style="flex:2;">⬤ Capturar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="section">Operadores registrados</h2>
+    ${DB.operadores.map(o=>`
+      <div class="list-item">
+        ${o.fotoPerfilId ? `<img class="thumb" style="border-radius:50%;" src="${FOTO_PLACEHOLDER}" data-foto-lazy="${o.fotoPerfilId}">` : `<div class="thumb" style="border-radius:50%;background:#e3ecec;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0e3a5c;">${o.nombre.charAt(0).toUpperCase()}</div>`}
+        <div style="flex:1">
+          <strong>${o.nombre}</strong><div class="muted">PIN: ${o.pin}</div>
+          <div style="margin-top:4px;">${infoAsignacion(o)}</div>
+        </div>
+        <button class="btn small danger" data-del-op="${o.id}">Eliminar</button>
+      </div>`).join('') || '<p class="muted">Aún no hay operadores.</p>'}
+  </div>`;
+}
+
+function tplTanques(){
+  return `
+  <div class="card">
+    <h2 class="section">Nuevo tanque</h2>
+    <label>Nombre / clave del tanque</label>
+    <input type="text" id="new-tk-nombre" placeholder="Ej. Tanque Elevado Norte 3">
+    <button class="btn" id="btn-add-tk">Agregar tanque</button>
+  </div>
+  <div class="card">
+    <h2 class="section">Tanques registrados</h2>
+    ${DB.tanques.map(t=>`
+      <div class="list-item">
+        <strong>${t.nombre}</strong>
+        <button class="btn small danger" data-del-tk="${t.id}">Eliminar</button>
+      </div>`).join('') || '<p class="muted">Aún no hay tanques.</p>'}
+  </div>`;
+}
+
+let vehiculoSubTab = 'lista';
+
+function historialCargasConDelta(vehiculoId){
+  const cargas = (DB.vehiculoCargas||[]).filter(c=>c.vehiculoId===vehiculoId).slice().sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  let anterior = null;
+  return cargas.map(c=>{
+    const kmRecorridos = (anterior && c.kmOdometro!=null && anterior.kmOdometro!=null) ? (Number(c.kmOdometro) - Number(anterior.kmOdometro)) : null;
+    const rendimiento = (kmRecorridos!=null && kmRecorridos>0 && Number(c.litros)>0) ? (kmRecorridos/Number(c.litros)) : null;
+    const diasEntre = anterior ? Math.max(1, (new Date(c.fecha) - new Date(anterior.fecha))/86400000) : null;
+    const promedioDiario = (kmRecorridos!=null && diasEntre) ? kmRecorridos/diasEntre : null;
+    const out = Object.assign({}, c, {kmRecorridos, rendimiento, promedioDiario});
+    anterior = c;
+    return out;
+  });
+}
+function calcularConsumoVehiculo(vehiculoId, fechaInicio, fechaFin){
+  const hist = historialCargasConDelta(vehiculoId).filter(c=>c.fecha>=fechaInicio && c.fecha<=fechaFin && c.kmRecorridos!=null && c.kmRecorridos>0);
+  const kmTotal = hist.reduce((s,c)=>s+c.kmRecorridos,0);
+  const litrosTotal = hist.reduce((s,c)=>s+Number(c.litros||0),0);
+  const costoTotal = hist.reduce((s,c)=>s+Number(c.costo||0),0);
+  const rendimientoProm = litrosTotal>0 ? kmTotal/litrosTotal : 0;
+  const dias = Math.max(1, (new Date(fechaFin) - new Date(fechaInicio))/86400000 + 1);
+  const promedioDiario = kmTotal/dias;
+  const costoPorKm = kmTotal>0 ? costoTotal/kmTotal : 0;
+  return { kmTotal, litrosTotal, costoTotal, rendimientoProm, promedioDiario, costoPorKm, cargas: hist.length };
+}
+
+function tplVehiculos(){
+  const subtabs = [
+    ['lista','Vehículos'],['historial','Historial'],['dashboard','Dashboard de consumo']
+  ];
+  const nav = `<div class="tabs" style="margin-bottom:14px;">${subtabs.map(([id,label])=>
+    `<div class="tab small ${vehiculoSubTab===id?'active':''}" data-vt="${id}">${label}</div>`).join('')}</div>`;
+
+  let body = '';
+
+  if(vehiculoSubTab==='lista'){
+    body = `
+    <div class="card">
+      <h2 class="section">Nuevo vehículo</h2>
+      <label>Nombre / número económico</label>
+      <input type="text" id="new-vh-nombre" placeholder="Ej. Camioneta 1">
+      <label>Placas</label>
+      <input type="text" id="new-vh-placas" placeholder="Ej. ABC-123-A">
+      <label>Modelo / año</label>
+      <input type="text" id="new-vh-modelo" placeholder="Ej. Nissan NP300 2020">
+      <button class="btn" id="btn-add-vh">Agregar vehículo</button>
+    </div>
+    <div class="card">
+      <h2 class="section">Vehículos registrados</h2>
+      <p class="field-note">El uso, los daños/ponchaduras y las cargas de gasolina los registran los operadores desde su propia sesión.</p>
+      ${DB.vehiculos.map(v=>`
+        <div class="list-item">
+          <div><strong>${v.nombre}</strong><div class="muted">${v.placas||'sin placas'} · ${v.modelo||'sin modelo'}</div></div>
+          <button class="btn small danger" data-del-vh="${v.id}">Eliminar</button>
+        </div>`).join('') || '<p class="muted">Aún no hay vehículos.</p>'}
+    </div>`;
+  }
+
+  if(vehiculoSubTab==='historial'){
+    const usos = (DB.vehiculoUsos||[]).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,25);
+    const danos = (DB.vehiculoDanos||[]).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha));
+    const cargas = (DB.vehiculoCargas||[]).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,25);
+    body = `
+    <div class="card">
+      <h2 class="section">Historial de uso</h2>
+      ${usos.map(u=>{
+        const v = DB.vehiculos.find(x=>x.id===u.vehiculoId);
+        const o = DB.operadores.find(x=>x.id===u.operadorId);
+        return `<div class="list-item">
+          <div style="flex:1"><strong>${v?v.nombre:'—'}</strong> · ${o?o.nombre:'—'}<div class="muted">${u.fecha} · ${u.motivo||''}</div></div>
+          <button class="btn small danger" data-del-uso="${u.id}">Eliminar</button>
+        </div>`;
+      }).join('') || '<p class="muted">Sin usos registrados.</p>'}
+    </div>
+    <div class="card">
+      <h2 class="section">Historial de daños y ponchaduras</h2>
+      ${danos.map(d=>{
+        const v = DB.vehiculos.find(x=>x.id===d.vehiculoId);
+        const o = DB.operadores.find(x=>x.id===d.operadorId);
+        return `<div class="list-item">
+          ${d.fotoId ? `<img class="thumb" src="${FOTO_PLACEHOLDER}" data-foto-lazy="${d.fotoId}">` : ''}
+          <div style="flex:1">
+            <strong>${v?v.nombre:'—'}</strong> · ${d.tipo==='ponchadura'?'Ponchadura':'Daño'}
+            <span class="pill ${d.estado==='reparado'?'ok':'warn'}">${d.estado==='reparado'?'Reparado':'Pendiente'}</span>
+            <div class="muted">${d.fecha} · ${o?o.nombre+' · ':''}${d.descripcion||''}</div>
+          </div>
+          <button class="btn small ${d.estado==='reparado'?'outline':''}" data-toggle-dano="${d.id}">${d.estado==='reparado'?'Marcar pendiente':'Marcar reparado'}</button>
+          <button class="btn small danger" data-del-dano="${d.id}">Eliminar</button>
+        </div>`;
+      }).join('') || '<p class="muted">Sin daños registrados.</p>'}
+    </div>
+    <div class="card">
+      <h2 class="section">Historial de cargas de gasolina</h2>
+      ${cargas.map(c=>{
+        const v = DB.vehiculos.find(x=>x.id===c.vehiculoId);
+        const o = DB.operadores.find(x=>x.id===c.operadorId);
+        return `<div class="list-item">
+          ${c.fotoId ? `<img class="thumb" src="${FOTO_PLACEHOLDER}" data-foto-lazy="${c.fotoId}">` : ''}
+          <div style="flex:1"><strong>${v?v.nombre:'—'}</strong> · ${c.litros} L · $${c.costo}<div class="muted">${c.fecha} · km ${c.kmOdometro} ${o?'· '+o.nombre:''}</div></div>
+          <button class="btn small danger" data-del-carga="${c.id}">Eliminar</button>
+        </div>`;
+      }).join('') || '<p class="muted">Sin cargas registradas.</p>'}
+    </div>`;
+  }
+
+  if(vehiculoSubTab==='dashboard'){
+    const hoy = formatFechaLocal(new Date());
+    const inicioMesDate = new Date(); inicioMesDate.setDate(1);
+    const vehSel = DB.config._vehDashId || (DB.vehiculos[0] && DB.vehiculos[0].id) || '';
+    const fInicio = DB.config._vehDashInicio || formatFechaLocal(inicioMesDate);
+    const fFin = DB.config._vehDashFin || hoy;
+    const datos = vehSel ? calcularConsumoVehiculo(vehSel, fInicio, fFin) : null;
+    const historialTodo = vehSel ? historialCargasConDelta(vehSel).filter(c=>c.fecha>=fInicio && c.fecha<=fFin).reverse() : [];
+
+    body = `
+    <div class="card">
+      <h2 class="section">Dashboard de consumo de gasolina</h2>
+      <label>Vehículo</label>
+      <select id="vehdash-vh">${DB.vehiculos.map(v=>`<option value="${v.id}" ${v.id===vehSel?'selected':''}>${v.nombre}</option>`).join('') || '<option value="">Registra un vehículo primero</option>'}</select>
+      <div class="row">
+        <div><label>Desde</label><input type="date" id="vehdash-inicio" value="${fInicio}"></div>
+        <div><label>Hasta</label><input type="date" id="vehdash-fin" value="${fFin}"></div>
+      </div>
+      <button class="btn small" id="btn-vehdash-actualizar" style="margin:8px 0;">Actualizar</button>
+    </div>
+    ${!datos ? '<p class="muted">Registra un vehículo y una carga de gasolina para ver el dashboard.</p>' : `
+    <div class="card">
+      <div class="row">
+        <div><div class="muted" style="font-size:.75rem;">Km recorridos</div><div style="font-size:1.4rem;font-weight:700;color:var(--azul,#0e3a5c);">${datos.kmTotal.toLocaleString('es-MX')} km</div></div>
+        <div><div class="muted" style="font-size:.75rem;">Rendimiento</div><div style="font-size:1.4rem;font-weight:700;">${datos.rendimientoProm.toFixed(2)} km/L</div></div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <div><div class="muted" style="font-size:.75rem;">Litros cargados</div><div style="font-size:1.4rem;font-weight:700;">${datos.litrosTotal.toFixed(1)} L</div></div>
+        <div><div class="muted" style="font-size:.75rem;">Costo total</div><div style="font-size:1.4rem;font-weight:700;">$${datos.costoTotal.toLocaleString('es-MX',{minimumFractionDigits:2})}</div></div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <div><div class="muted" style="font-size:.75rem;">Promedio diario recorrido</div><div style="font-size:1.4rem;font-weight:700;">${datos.promedioDiario.toFixed(1)} km/día</div></div>
+        <div><div class="muted" style="font-size:.75rem;">Costo por km</div><div style="font-size:1.4rem;font-weight:700;">$${datos.costoPorKm.toFixed(2)}</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="section">Detalle de cargas en el periodo</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <tr><th style="text-align:left;padding:4px;">Fecha</th><th style="padding:4px;">Km</th><th style="padding:4px;">Recorrido</th><th style="padding:4px;">Litros</th><th style="padding:4px;">Rendimiento</th><th style="padding:4px;">Costo</th></tr>
+        ${historialTodo.map(c=>`<tr>
+          <td style="padding:4px;">${c.fecha}</td>
+          <td style="text-align:center;padding:4px;">${c.kmOdometro}</td>
+          <td style="text-align:center;padding:4px;">${c.kmRecorridos!=null?c.kmRecorridos+' km':'—'}</td>
+          <td style="text-align:center;padding:4px;">${c.litros} L</td>
+          <td style="text-align:center;padding:4px;">${c.rendimiento!=null?c.rendimiento.toFixed(2)+' km/L':'—'}</td>
+          <td style="text-align:center;padding:4px;">$${c.costo}</td>
+        </tr>`).join('') || '<tr><td colspan="6" class="muted" style="padding:4px;">Sin cargas en este periodo.</td></tr>'}
+      </table>
+    </div>`}`;
+  }
+
+  return nav + body;
+}
+
+function tplHorarios(){
+  const opOpts = (extra) => `<option value="">${extra}</option>` + DB.operadores.map(o=>`<option value="${o.id}">${o.nombre}</option>`).join('');
+  const hoy = new Date();
+  const nombresDias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const semanaHoy = tipoSemana(hoy);
+  const grupoCard = (g) => {
+    const opA = DB.operadores.find(o=>o.id===g.operadorA);
+    const opB = DB.operadores.find(o=>o.id===g.operadorB);
+    let previewA = '—', previewB = '—';
+    if(opA && g.fechaRef) previewA = turnoDeOperadorEnFecha(opA.id, hoy) || 'descansa hoy';
+    if(opB && g.fechaRef) previewB = turnoDeOperadorEnFecha(opB.id, hoy) || 'descansa hoy';
+    const diasSemanaA = g.id==='g1' ? [0,1,2,3] : [4,5,6];
+    const diasSemanaB = g.id==='g1' ? [0,1,2] : [3,4,5,6];
+    return `
+    <div class="card">
+      <h2 class="section">${g.nombre}</h2>
+      <p class="field-note">Semana tipo A: ${diasSemanaA.map(d=>nombresDias[d]).join(', ')} · Semana tipo B: ${diasSemanaB.map(d=>nombresDias[d]).join(', ')}. Esta semana (${semanaHoy}) le toca: <strong>${diasDeGuardia(g.id, hoy).map(d=>nombresDias[d]).join(', ')}</strong>.</p>
+      <div class="row">
+        <div><label>Operador A</label><select data-grupo-op="${g.id}" data-rol="A">${opOpts('— Sin asignar —')}</select></div>
+        <div><label>Operador B</label><select data-grupo-op="${g.id}" data-rol="B">${opOpts('— Sin asignar —')}</select></div>
+      </div>
+      <label>Fecha de referencia (inicio del bloque de 15 días actual)</label>
+      <input type="date" data-grupo-ref="${g.id}" value="${g.fechaRef||''}">
+      <label>¿Quién empieza de día en la fecha de referencia?</label>
+      <select data-grupo-turno="${g.id}"><option value="dia" ${g.turnoInicialA==='dia'?'selected':''}>Operador A empieza de día</option><option value="noche" ${g.turnoInicialA==='noche'?'selected':''}>Operador A empieza de noche</option></select>
+      <p class="field-note">Hoy: ${opA?opA.nombre:'Operador A'} → <strong>${previewA}</strong> · ${opB?opB.nombre:'Operador B'} → <strong>${previewB}</strong></p>
+      <button class="btn" data-guardar-grupo="${g.id}">Guardar grupo</button>
+    </div>`;
+  };
+  const tanqueRows = DB.operadores.map(o=>{
+    const asignados = (DB.tanqueAsignaciones||[]).find(a=>a.operadorId===o.id)?.tanqueIds || [];
+    const checks = DB.tanques.map(t=>`<label style="font-weight:400;display:flex;gap:6px;align-items:center;"><input type="checkbox" class="tk-check-${o.id}" value="${t.id}" ${asignados.includes(t.id)?'checked':''}> ${t.nombre}</label>`).join('') || '<p class="muted">Registra tanques primero.</p>';
+    return `<div class="list-item" style="display:block;">
+      <strong>${o.nombre}</strong>
+      <div class="card" style="background:#f4fbfc;padding:10px;margin-top:6px;">${checks}</div>
+      <button class="btn small" data-guardar-tanques="${o.id}" style="margin-top:8px;">Guardar tanques de ${o.nombre}</button>
+    </div>`;
+  }).join('') || '<p class="muted">Registra operadores primero.</p>';
+
+  return `
+  <div class="card">
+    <h2 class="section">Patrón de semanas</h2>
+    <p class="field-note">Semana 1: Guardia 1 = Dom-Mié, Guardia 2 = Jue-Sáb. Semana 2: Guardia 1 = Dom-Mar, Guardia 2 = Mié-Sáb. Elige una fecha Domingo que sea el inicio de una "semana 1" para calcular la alternancia.</p>
+    <label>Domingo de referencia (semana tipo A)</label>
+    <input type="date" id="cfg-semana-ref" value="${DB.config.semanaRefFecha||''}">
+    <button class="btn small" id="btn-guardar-semana-ref" style="margin-top:8px;">Guardar referencia de semana</button>
+  </div>
+  <div class="card">
+    <h2 class="section">Rondas fijas de muestreo (3 por turno)</h2>
+    <p class="field-note">Horas a las que el operador debe reportar cloro en cada uno de sus tanques asignados.</p>
+    <label>Turno día</label>
+    <div class="row">
+      <div><input type="text" id="ronda-dia-0" value="${rondasDeTurno('dia')[0]}" placeholder="10:00"></div>
+      <div><input type="text" id="ronda-dia-1" value="${rondasDeTurno('dia')[1]}" placeholder="14:00"></div>
+      <div><input type="text" id="ronda-dia-2" value="${rondasDeTurno('dia')[2]}" placeholder="18:00"></div>
+    </div>
+    <label>Turno noche</label>
+    <div class="row">
+      <div><input type="text" id="ronda-noche-0" value="${rondasDeTurno('noche')[0]}" placeholder="22:00"></div>
+      <div><input type="text" id="ronda-noche-1" value="${rondasDeTurno('noche')[1]}" placeholder="02:00"></div>
+      <div><input type="text" id="ronda-noche-2" value="${rondasDeTurno('noche')[2]}" placeholder="06:00"></div>
+    </div>
+    <button class="btn small" id="btn-guardar-rondas" style="margin-top:8px;">Guardar rondas</button>
+  </div>
+  ${(DB.config.grupos||[]).map(grupoCard).join('')}
+  <div class="card">
+    <h2 class="section">Tanques asignados por operador</h2>
+    <p class="field-note">Estos tanques se muestran al operador siempre que le toque guardia, sin importar si es turno día o noche.</p>
+    ${tanqueRows}
+  </div>`;
+}
+
+function tplReportes(){
+  const opOpts = DB.operadores.map(o=>`<option value="${o.id}">${o.nombre}</option>`).join('');
+  const now = new Date();
+  const mesPasado = new Date(now.getFullYear(), now.getMonth()-1, 1);
+  return `
+  <div class="card">
+    <h2 class="section">Generar PDF de cumplimiento por guardia</h2>
+    <label>Operador</label>
+    <select id="rep-op">${opOpts || '<option value="">Registra operadores primero</option>'}</select>
+    <label>Fecha de la guardia</label>
+    <input type="date" id="rep-fecha" value="${formatFechaLocal(new Date())}">
+    <label>Turno</label>
+    <select id="rep-turno"><option value="dia">Día</option><option value="noche">Noche</option></select>
+    <div class="row">
+      <button class="btn secondary" id="btn-pdf-descargar">Descargar PDF</button>
+      <button class="btn amber" id="btn-pdf-enviar">Enviar por correo</button>
+    </div>
+    <p class="field-note">El correo se envía a: <strong>${DB.config.correoDestino}</strong> (configurable en la pestaña Configuración). El envío usa tu Google Apps Script ya publicado.</p>
+  </div>
+  <div class="card">
+    <h2 class="section">Reporte mensual global de cumplimiento</h2>
+    <p class="field-note">Se envía automáticamente por correo el día 1 de cada mes (con los datos del mes anterior). Incluye una página con el cumplimiento global por operador, por cárcamo y ubicaciones, y luego una página de resumen individual por cada operador. También puedes generarlo manualmente aquí:</p>
+    <label>Mes a reportar</label>
+    <input type="month" id="rep-mensual-mes" value="${mesPasado.getFullYear()}-${String(mesPasado.getMonth()+1).padStart(2,'0')}">
+    <button class="btn amber" id="btn-reporte-mensual" style="margin-top:8px;">Generar y enviar reporte mensual</button>
+    <p class="field-note">Para activar el envío automático, corre la función <code>instalarDisparadorMensual</code> una vez desde el editor de Apps Script.</p>
+  </div>`;
+}
+
+function tplConfig(){
+  return `
+  <div class="card">
+    <h2 class="section">Horarios de guardia</h2>
+    <p class="field-note">Define a qué hora empieza cada turno y cuánto tiempo de tolerancia tienen los operadores para reportar desde el inicio del turno.</p>
+    <div class="row">
+      <div><label>Inicio turno día</label><input type="text" id="cfg-hora-dia" value="${DB.config.horaInicioDia||'06:00'}" placeholder="06:00"></div>
+      <div><label>Inicio turno noche</label><input type="text" id="cfg-hora-noche" value="${DB.config.horaInicioNoche||'18:00'}" placeholder="18:00"></div>
+    </div>
+    <label>Tolerancia (minutos desde el inicio del turno)</label>
+    <input type="number" min="0" id="cfg-tolerancia" value="${DB.config.toleranciaMinutos!=null?DB.config.toleranciaMinutos:30}">
+  </div>
+  <div class="card">
+    <h2 class="section">Mapa en el reporte mensual</h2>
+    <p class="field-note">Para que el PDF mensual incluya una imagen de mapa con los cárcamos muestreados, pega aquí tu API Key de <strong>Google Maps Static API</strong> (Google Cloud Console → Credenciales, con esa API habilitada y facturación activa). Si lo dejas vacío, el reporte sigue funcionando normal, solo sin la imagen del mapa.</p>
+    <label>API Key de Google Maps Static</label>
+    <input type="text" id="cfg-maps-key" value="${DB.config.mapsApiKeyStatic||''}" placeholder="AIza...">
+  </div>
+  <div class="card">
+    <h2 class="section">Correo y envío</h2>
+    <label>Correo de destino de reportes</label>
+    <input type="text" id="cfg-correo" value="${DB.config.correoDestino||''}">
+    <p class="field-note">Servidor de datos (Apps Script): ${APPS_SCRIPT_URL}</p>
+    <label>Cambiar PIN de administrador</label>
+    <input type="text" id="cfg-pin" placeholder="Nuevo PIN de 4 dígitos">
+    <button class="btn" id="btn-guardar-config">Guardar configuración</button>
+  </div>
+  <div class="card">
+    <h2 class="section">Alertas de cloro fuera de norma (Telegram)</h2>
+    <p class="field-note">Gratis, instantáneo y sin límites. Se envía cuando un reporte de cloro sale por debajo de <strong>0.4 ppm</strong> o por arriba de <strong>1.5 ppm</strong>.</p>
+    <p class="field-note"><strong>Cómo activarlo (una sola vez):</strong><br>
+    1. Tú (el admin) abres Telegram y buscas <strong>@BotFather</strong>, le escribes <code>/newbot</code> y sigues sus instrucciones (nombre y usuario del bot). Te va a dar un <strong>Token</strong> — pégalo abajo.<br>
+    2. Cada supervisor que deba recibir alertas busca tu bot por su usuario en Telegram y le escribe cualquier mensaje (ej. "hola") para iniciar el chat.<br>
+    3. Tú presionas "Buscar chats nuevos" abajo y le pones el nombre a cada persona detectada.</p>
+    <label>Bot Token de Telegram</label>
+    <input type="text" id="tg-token" value="${DB.config.telegramBotToken||''}" placeholder="Ej. 123456789:AAExxxxxxxxxxxxxxxxxxxxxxxxxx">
+    <button class="btn small" id="btn-guardar-tg-token" style="margin-top:8px;">Guardar token</button>
+    <button class="btn small outline" id="btn-tg-detectar" style="margin-top:8px;">Buscar chats nuevos</button>
+    <div id="tg-detectados"></div>
+    <div style="margin-top:12px;">
+      ${(DB.config.alertasTelegram||[]).map((a,i)=>`
+        <div class="list-item">
+          <div><strong>${a.nombre||'Sin nombre'}</strong><div class="muted">chat_id: ${a.chatId}</div></div>
+          <button class="btn small danger" data-del-tg="${i}">Eliminar</button>
+        </div>`).join('') || '<p class="muted">Aún no hay chats configurados.</p>'}
+    </div>
+  </div>
+  <div class="card">
+    <h2 class="section">Alertas de cloro fuera de norma (WhatsApp)</h2>
+    <p class="field-note">Se envía un WhatsApp automático cuando un reporte de cloro sale por debajo de <strong>0.4 ppm</strong> o por arriba de <strong>1.5 ppm</strong>, con el cárcamo, el valor y el operador.</p>
+    <p class="field-note"><strong>Cómo activar tu número (una sola vez, cada persona la hace por su cuenta):</strong><br>
+    1. Agrega el contacto <strong>+34 644 59 71 67</strong> en tu WhatsApp.<br>
+    2. Envíale el mensaje: <em>"I allow callmebot to send me messages"</em>.<br>
+    3. Te va a responder con tu <strong>API Key</strong> personal — cópiala y pégala abajo junto con tu número.</p>
+    <div class="row">
+      <div><label>Nombre</label><input type="text" id="alerta-nombre" placeholder="Ej. Miguel"></div>
+      <div><label>Teléfono (con código de país)</label><input type="text" id="alerta-telefono" placeholder="Ej. +529841234567"></div>
+    </div>
+    <label>API Key de CallMeBot</label>
+    <input type="text" id="alerta-apikey" placeholder="Ej. 123456">
+    <button class="btn small" id="btn-add-alerta" style="margin-top:8px;">Agregar número</button>
+    <div style="margin-top:12px;">
+      ${(DB.config.alertasWhatsApp||[]).map((a,i)=>`
+        <div class="list-item">
+          <div><strong>${a.nombre||'Sin nombre'}</strong><div class="muted">${a.telefono}</div></div>
+          <button class="btn small danger" data-del-alerta="${i}">Eliminar</button>
+        </div>`).join('') || '<p class="muted">Aún no hay números configurados.</p>'}
+    </div>
+  </div>
+  <div class="card" style="border-color:var(--danger,#c0392b);">
+    <h2 class="section" style="color:var(--danger,#c0392b);">Zona de peligro</h2>
+    <p class="field-note">Borra todos los reportes de cloro, usos de vehículo, daños y cargas de gasolina que hayas hecho como prueba (incluyendo sus fotos), para dejar la app lista para que los operadores empiecen a usarla de verdad. <strong>No se puede deshacer.</strong> Los operadores, tanques, vehículos y horarios que ya configuraste NO se borran.</p>
+    <button class="btn danger" id="btn-reset-prueba">Borrar datos de prueba</button>
+  </div>`;
+}
+
+function attachAdmin(){
+  attachLogout();
+  document.querySelectorAll('[data-at]').forEach(t=>t.addEventListener('click', ()=>{ adminTab = t.dataset.at; render(); }));
+  document.querySelectorAll('[data-vt]').forEach(t=>t.addEventListener('click', ()=>{ vehiculoSubTab = t.dataset.vt; render(); }));
+
+  // Operadores
+  let fotoPerfilDataUrl = null;
+  const overlayPerfil = document.getElementById('camara-overlay');
+  if(overlayPerfil){
+    const videoPerfil = document.getElementById('camara-video');
+    videoPerfil.addEventListener('click', ()=>{ if(videoPerfil.paused) videoPerfil.play().catch(()=>{}); });
+    const canvasPerfil = document.getElementById('camara-canvas');
+    let streamPerfil = null;
+
+    const btnAbrirPerfil = document.getElementById('btn-abrir-camara-perfil');
+    if(btnAbrirPerfil) btnAbrirPerfil.addEventListener('click', async ()=>{
+      if(!window.isSecureContext){ toast('La cámara solo funciona con conexión segura (https).'); return; }
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('Este navegador no soporta el acceso a la cámara.'); return; }
+      try{
+        streamPerfil = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user' }, audio:false });
+        videoPerfil.srcObject = streamPerfil;
+        videoPerfil.muted = true;
+        overlayPerfil.classList.remove('hidden');
+        try{ await videoPerfil.play(); }catch(e){}
+      }catch(e){
+        if(e && e.name==='NotAllowedError') toast('Permiso de cámara denegado.');
+        else if(e && e.name==='NotFoundError') toast('No se detectó ninguna cámara.');
+        else toast('No se pudo acceder a la cámara.');
+      }
+    });
+    const cerrarCamaraPerfil = () => {
+      if(streamPerfil) streamPerfil.getTracks().forEach(t=>t.stop());
+      overlayPerfil.classList.add('hidden');
+    };
+    const btnCerrarPerfil = document.getElementById('btn-cerrar-camara');
+    if(btnCerrarPerfil) btnCerrarPerfil.addEventListener('click', cerrarCamaraPerfil);
+    const btnCapturarPerfil = document.getElementById('btn-capturar');
+    if(btnCapturarPerfil) btnCapturarPerfil.addEventListener('click', ()=>{
+      canvasPerfil.width = videoPerfil.videoWidth;
+      canvasPerfil.height = videoPerfil.videoHeight;
+      canvasPerfil.getContext('2d').drawImage(videoPerfil, 0, 0);
+      fotoPerfilDataUrl = canvasPerfil.toDataURL('image/jpeg', 0.85);
+      const prev = document.getElementById('foto-perfil-preview');
+      prev.src = fotoPerfilDataUrl;
+      prev.classList.remove('hidden');
+      cerrarCamaraPerfil();
+    });
+  }
+
+  const btnAddOp = document.getElementById('btn-add-op');
+  if(btnAddOp) btnAddOp.addEventListener('click', async ()=>{
+    const nombre = document.getElementById('new-op-nombre').value.trim();
+    const pin = document.getElementById('new-op-pin').value.trim();
+    if(!nombre || !pin){ toast('Completa nombre y PIN'); return; }
+    btnAddOp.disabled = true; btnAddOp.textContent = 'Guardando…';
+    let fotoPerfilId = null;
+    if(fotoPerfilDataUrl){
+      try{ fotoPerfilId = await subirFotoAlServidor_(fotoPerfilDataUrl, 'perfil_' + nombre); }
+      catch(e){ toast('No se pudo subir la foto de perfil, se guardará el operador sin foto.'); }
+    }
+    DB.operadores.push({id:uid(), nombre, pin, fotoPerfilId});
+    fotoPerfilDataUrl = null;
+    await save();
+    btnAddOp.disabled = false; btnAddOp.textContent = 'Agregar operador';
+    render();
+  });
+  document.querySelectorAll('[data-del-op]').forEach(b=>b.addEventListener('click', async ()=>{
+    DB.operadores = DB.operadores.filter(o=>o.id!==b.dataset.delOp);
+    await save(); render();
+  }));
+
+  // Tanques
+  const btnAddTk = document.getElementById('btn-add-tk');
+  if(btnAddTk) btnAddTk.addEventListener('click', async ()=>{
+    const nombre = document.getElementById('new-tk-nombre').value.trim();
+    if(!nombre){ toast('Escribe el nombre del tanque'); return; }
+    DB.tanques.push({id:uid(), nombre});
+    await save(); render();
+  });
+  document.querySelectorAll('[data-del-tk]').forEach(b=>b.addEventListener('click', async ()=>{
+    DB.tanques = DB.tanques.filter(t=>t.id!==b.dataset.delTk);
+    await save(); render();
+  }));
+
+  // Dashboard: rango histórico de cumplimiento por tanque
+  const btnDashRango = document.getElementById('btn-dash-rango');
+  if(btnDashRango) btnDashRango.addEventListener('click', ()=>{
+    DB.config._dashRangoInicio = document.getElementById('dash-rango-inicio').value;
+    DB.config._dashRangoFin = document.getElementById('dash-rango-fin').value;
+    render();
+  });
+
+  // ---------- Vehículos (admin): catálogo, historial de solo lectura y dashboard ----------
+  const btnAddVh = document.getElementById('btn-add-vh');
+  if(btnAddVh) btnAddVh.addEventListener('click', async ()=>{
+    const nombre = document.getElementById('new-vh-nombre').value.trim();
+    if(!nombre){ toast('Escribe un nombre o número económico'); return; }
+    const placas = document.getElementById('new-vh-placas').value.trim();
+    const modelo = document.getElementById('new-vh-modelo').value.trim();
+    DB.vehiculos.push({id:uid(), nombre, placas, modelo});
+    await save(); render();
+  });
+  document.querySelectorAll('[data-del-vh]').forEach(b=>b.addEventListener('click', async ()=>{
+    if(!confirm('¿Eliminar este vehículo? El historial de uso, daños y cargas ya registrado no se borra, solo dejará de mostrarse vinculado a este vehículo.')) return;
+    DB.vehiculos = DB.vehiculos.filter(v=>v.id!==b.dataset.delVh);
+    await save(); render();
+  }));
+  document.querySelectorAll('[data-del-uso]').forEach(b=>b.addEventListener('click', async ()=>{
+    DB.vehiculoUsos = DB.vehiculoUsos.filter(u=>u.id!==b.dataset.delUso);
+    await save(); render();
+  }));
+  document.querySelectorAll('[data-del-dano]').forEach(b=>b.addEventListener('click', async ()=>{
+    DB.vehiculoDanos = DB.vehiculoDanos.filter(d=>d.id!==b.dataset.delDano);
+    await save(); render();
+  }));
+  document.querySelectorAll('[data-toggle-dano]').forEach(b=>b.addEventListener('click', async ()=>{
+    const d = DB.vehiculoDanos.find(x=>x.id===b.dataset.toggleDano);
+    if(d) d.estado = d.estado==='reparado' ? 'pendiente' : 'reparado';
+    await save(); render();
+  }));
+  document.querySelectorAll('[data-del-carga]').forEach(b=>b.addEventListener('click', async ()=>{
+    DB.vehiculoCargas = DB.vehiculoCargas.filter(c=>c.id!==b.dataset.delCarga);
+    await save(); render();
+  }));
+
+  const btnVehdashAct = document.getElementById('btn-vehdash-actualizar');
+  if(btnVehdashAct) btnVehdashAct.addEventListener('click', ()=>{
+    DB.config._vehDashId = document.getElementById('vehdash-vh').value;
+    DB.config._vehDashInicio = document.getElementById('vehdash-inicio').value;
+    DB.config._vehDashFin = document.getElementById('vehdash-fin').value;
+    render();
+  });
+
+  // Horarios: referencia de semana (patrón A/B)
+  const btnSemanaRef = document.getElementById('btn-guardar-semana-ref');
+  if(btnSemanaRef) btnSemanaRef.addEventListener('click', async ()=>{
+    const val = document.getElementById('cfg-semana-ref').value;
+    DB.config.semanaRefFecha = val;
+    await save(); toast('Referencia de semana guardada'); render();
+  });
+
+  // Horarios: rondas fijas de muestreo
+  const btnRondas = document.getElementById('btn-guardar-rondas');
+  if(btnRondas) btnRondas.addEventListener('click', async ()=>{
+    const dia = [0,1,2].map(i=>document.getElementById('ronda-dia-'+i).value.trim());
+    const noche = [0,1,2].map(i=>document.getElementById('ronda-noche-'+i).value.trim());
+    if(dia.some(v=>!/^\d{1,2}:\d{2}$/.test(v)) || noche.some(v=>!/^\d{1,2}:\d{2}$/.test(v))){
+      toast('Escribe las horas en formato HH:MM, por ejemplo 10:00'); return;
+    }
+    DB.config.rondas = { dia, noche };
+    await save(); toast('Rondas guardadas'); render();
+  });
+
+  // Horarios: grupos de guardia con rotación automática
+  document.querySelectorAll('[data-guardar-grupo]').forEach(b=>b.addEventListener('click', async ()=>{
+    const gid = b.dataset.guardarGrupo;
+    const g = DB.config.grupos.find(x=>x.id===gid);
+    if(!g) return;
+    const selA = document.querySelector(`select[data-grupo-op="${gid}"][data-rol="A"]`);
+    const selB = document.querySelector(`select[data-grupo-op="${gid}"][data-rol="B"]`);
+    const ref = document.querySelector(`input[data-grupo-ref="${gid}"]`);
+    const turnoInicial = document.querySelector(`select[data-grupo-turno="${gid}"]`);
+    if(selA.value && selA.value === selB.value){ toast('El operador A y B deben ser distintos'); return; }
+    g.operadorA = selA.value; g.operadorB = selB.value;
+    g.fechaRef = ref.value; g.turnoInicialA = turnoInicial.value;
+    await save(); toast('Grupo de guardia guardado'); render();
+  }));
+
+  // Horarios: tanques asignados por operador
+  document.querySelectorAll('[data-guardar-tanques]').forEach(b=>b.addEventListener('click', async ()=>{
+    const opId = b.dataset.guardarTanques;
+    const tanqueIds = [...document.querySelectorAll(`.tk-check-${opId}:checked`)].map(c=>c.value);
+    DB.tanqueAsignaciones = (DB.tanqueAsignaciones||[]).filter(a=>a.operadorId!==opId);
+    DB.tanqueAsignaciones.push({operadorId:opId, tanqueIds});
+    await save(); toast('Tanques guardados'); render();
+  }));
+
+  // Config
+  const btnCfg = document.getElementById('btn-guardar-config');
+  if(btnCfg) btnCfg.addEventListener('click', async ()=>{
+    DB.config.correoDestino = document.getElementById('cfg-correo').value.trim();
+    DB.config.horaInicioDia = document.getElementById('cfg-hora-dia').value.trim() || '06:00';
+    DB.config.horaInicioNoche = document.getElementById('cfg-hora-noche').value.trim() || '18:00';
+    DB.config.toleranciaMinutos = Number(document.getElementById('cfg-tolerancia').value) || 0;
+    const pin = document.getElementById('cfg-pin').value.trim();
+    if(pin) DB.config.adminPin = pin;
+    DB.config.mapsApiKeyStatic = document.getElementById('cfg-maps-key').value.trim();
+    await save(); toast('Configuración guardada');
+  });
+
+  const btnGuardarTgToken = document.getElementById('btn-guardar-tg-token');
+  if(btnGuardarTgToken) btnGuardarTgToken.addEventListener('click', async ()=>{
+    DB.config.telegramBotToken = document.getElementById('tg-token').value.trim();
+    await save(); toast('Token guardado');
+  });
+
+  const btnTgDetectar = document.getElementById('btn-tg-detectar');
+  if(btnTgDetectar) btnTgDetectar.addEventListener('click', async ()=>{
+    const token = document.getElementById('tg-token').value.trim();
+    if(!token){ toast('Pega y guarda primero el Bot Token'); return; }
+    btnTgDetectar.disabled = true; btnTgDetectar.textContent = 'Buscando…';
+    try{
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({ action:'telegramGetUpdates', botToken: token })
+      });
+      const json = await res.json();
+      const cont = document.getElementById('tg-detectados');
+      if(json && json.ok){
+        const yaAgregados = new Set((DB.config.alertasTelegram||[]).map(a=>String(a.chatId)));
+        const nuevos = (json.chats||[]).filter(c=>!yaAgregados.has(String(c.chatId)));
+        if(nuevos.length===0){
+          cont.innerHTML = '<p class="muted">No se detectaron chats nuevos. Pide al supervisor que le escriba cualquier mensaje al bot e inténtalo de nuevo.</p>';
+        }else{
+          cont.innerHTML = nuevos.map(c=>`
+            <div class="list-item">
+              <div><strong>${c.nombre}</strong><div class="muted">chat_id: ${c.chatId}</div></div>
+              <button class="btn small" data-add-tg-chat="${c.chatId}" data-add-tg-nombre="${c.nombre}">Agregar</button>
+            </div>`).join('');
+          cont.querySelectorAll('[data-add-tg-chat]').forEach(b=>b.addEventListener('click', async ()=>{
+            DB.config.alertasTelegram = DB.config.alertasTelegram || [];
+            DB.config.alertasTelegram.push({ chatId: b.dataset.addTgChat, nombre: b.dataset.addTgNombre });
+            await save(); toast('Chat agregado'); render();
+          }));
+        }
+      }else{
+        toast('No se pudo consultar Telegram: ' + (json && json.error ? json.error : 'error desconocido'));
+      }
+    }catch(e){
+      toast('No se pudo conectar con el servidor.');
+    }
+    btnTgDetectar.disabled = false; btnTgDetectar.textContent = 'Buscar chats nuevos';
+  });
+  document.querySelectorAll('[data-del-tg]').forEach(b=>b.addEventListener('click', async ()=>{
+    const idx = Number(b.dataset.delTg);
+    DB.config.alertasTelegram.splice(idx, 1);
+    await save(); render();
+  }));
+
+  const btnAddAlerta = document.getElementById('btn-add-alerta');
+  if(btnAddAlerta) btnAddAlerta.addEventListener('click', async ()=>{
+    const nombre = document.getElementById('alerta-nombre').value.trim();
+    const telefono = document.getElementById('alerta-telefono').value.trim();
+    const apikey = document.getElementById('alerta-apikey').value.trim();
+    if(!telefono || !apikey){ toast('Completa el teléfono y el API Key'); return; }
+    DB.config.alertasWhatsApp = DB.config.alertasWhatsApp || [];
+    DB.config.alertasWhatsApp.push({nombre, telefono, apikey});
+    await save(); toast('Número agregado'); render();
+  });
+  document.querySelectorAll('[data-del-alerta]').forEach(b=>b.addEventListener('click', async ()=>{
+    const idx = Number(b.dataset.delAlerta);
+    DB.config.alertasWhatsApp.splice(idx, 1);
+    await save(); render();
+  }));
+
+  const btnReset = document.getElementById('btn-reset-prueba');
+  if(btnReset) btnReset.addEventListener('click', async ()=>{
+    if(!confirm('¿Seguro que quieres borrar TODOS los reportes de cloro, usos, daños y cargas de gasolina (y sus fotos)? Esto no se puede deshacer.')) return;
+    if(!confirm('Última confirmación: se perderán todos los reportes de prueba para siempre. ¿Continuar?')) return;
+    btnReset.disabled = true; btnReset.textContent = 'Borrando…';
+    try{
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({ action:'resetDatosPrueba' })
+      });
+      const json = await res.json();
+      if(json && json.ok){
+        DB.registros = []; DB.vehiculoUsos = []; DB.vehiculoDanos = []; DB.vehiculoCargas = [];
+        if(DB.config){ DB.config.guardiasEnviadas = []; DB.config.mesesReportados = []; }
+        cachearDBLocal();
+        guardarPendientesLocales([]);
+        toast(`Listo: se borraron ${json.borrados.registros} reportes, ${json.borrados.usos} usos, ${json.borrados.danos} daños, ${json.borrados.cargas} cargas y ${json.borrados.fotos} fotos.`);
+        render();
+      }else{
+        toast('No se pudo borrar: ' + (json && json.error ? json.error : 'error desconocido'));
+      }
+    }catch(e){
+      toast('No se pudo conectar con el servidor. Revisa tu internet e inténtalo de nuevo.');
+    }
+    btnReset.disabled = false; btnReset.textContent = 'Borrar datos de prueba';
+  });
+
+  // Reportes / PDF
+  const btnDesc = document.getElementById('btn-pdf-descargar');
+  if(btnDesc) btnDesc.addEventListener('click', ()=>generarPDF(false));
+  const btnEnv = document.getElementById('btn-pdf-enviar');
+  if(btnEnv) btnEnv.addEventListener('click', ()=>generarPDF(true));
+  const btnMensual = document.getElementById('btn-reporte-mensual');
+  if(btnMensual) btnMensual.addEventListener('click', async ()=>{
+    const val = document.getElementById('rep-mensual-mes').value; // "YYYY-MM"
+    if(!val){ toast('Elige un mes'); return; }
+    const [anio, mes] = val.split('-').map(Number);
+    btnMensual.disabled = true; btnMensual.textContent = 'Generando…';
+    try{
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({ action:'sendMonthlyReport', anio, mes: mes-1 })
+      });
+      const json = await res.json();
+      if(json && json.ok) toast('Reporte mensual enviado ✓');
+      else toast('No se pudo generar: ' + (json && json.error ? json.error : 'error desconocido'));
+    }catch(e){
+      toast('No se pudo conectar con el servidor. Revisa tu conexión.');
+    }
+    btnMensual.disabled = false; btnMensual.textContent = 'Generar y enviar reporte mensual';
+  });
+}
+
+function generarPDF(enviar){
+  const operadorId = document.getElementById('rep-op').value;
+  const fecha = document.getElementById('rep-fecha').value;
+  const turno = document.getElementById('rep-turno').value;
+  const op = DB.operadores.find(o=>o.id===operadorId);
+  if(!op){ toast('Selecciona un operador'); return; }
+  const gId = fecha+'_'+turno;
+  const tanquesAsignados = tanquesDeOperador(operadorId);
+  const rondas = rondasDeTurno(turno);
+  const registros = DB.registros.filter(r=>r.operadorId===operadorId && r.guardiaId===gId);
+  const esperados = tanquesAsignados.length * rondas.length;
+  const pct = esperados ? Math.round(registros.length/esperados*100) : (registros.length?100:0);
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.addImage(LOGO, 'PNG', 14, 10, 18, 18);
+  doc.setFontSize(14); doc.setTextColor(14,58,92);
+  doc.text('AGUAKAN', 36, 17);
+  doc.setFontSize(9); doc.setTextColor(90,90,74);
+  doc.text('Recursos Naturales y de Abastecimiento', 36, 23);
+  doc.setDrawColor(108,201,214); doc.line(14, 32, 196, 32);
+
+  doc.setFontSize(12); doc.setTextColor(14,58,92);
+  doc.text('Reporte de cumplimiento de muestreo de cloro', 14, 42);
+  doc.setFontSize(10); doc.setTextColor(50,50,40);
+  doc.text(`Operador: ${op.nombre}`, 14, 50);
+  doc.text(`Guardia: ${fecha} · Turno ${turno==='dia'?'Día':'Noche'} · Rondas: ${rondas.join(', ')}`, 14, 56);
+  doc.text(`Cumplimiento: ${registros.length} de ${esperados||registros.length} muestreos (${pct}%)`, 14, 62);
+
+  const rows = registros.map(r=>{
+    const t = DB.tanques.find(x=>x.id===r.tanqueId);
+    const tieneUbic = r.lat!=null && r.lng!=null;
+    const ubic = tieneUbic ? `${r.lat.toFixed(5)}, ${r.lng.toFixed(5)}` : 'No disponible';
+    return [t?t.nombre:'—', r.ronda!=null?`Ronda ${r.ronda+1}`:'-', r.cloro+' ppm', new Date(r.fechaHora).toLocaleString('es-MX'), ubic, r.aTiempo?'A tiempo':'Fuera de tolerancia', {lat:r.lat, lng:r.lng}];
+  });
+  doc.autoTable({
+    startY: 68,
+    head: [['Tanque','Ronda','Cloro','Fecha/Hora','Ubicación','Puntualidad']],
+    body: rows.length?rows.map(r=>r.slice(0,6)):[['Sin registros en esta guardia','-','-','-','-','-']],
+    headStyles:{fillColor:[14,58,92]},
+    styles:{fontSize:8},
+    didDrawCell: (data) => {
+      if(data.section==='body' && data.column.index===4 && rows[data.row.index]){
+        const extra = rows[data.row.index][6];
+        if(extra && extra.lat!=null && extra.lng!=null){
+          doc.setTextColor(20,110,140);
+          doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url: `https://maps.google.com/?q=${extra.lat},${extra.lng}` });
+        }
+      }
+    }
+  });
+
+  const pdfBase64 = doc.output('datauristring');
+
+  if(!enviar){
+    doc.save(`Reporte_${op.nombre.replace(/\s+/g,'_')}_${fecha}_${turno}.pdf`);
+    toast('PDF descargado');
+    return;
+  }
+
+  // Enviar vía Apps Script
+  fetch(APPS_SCRIPT_URL, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({
+      action:'sendEmail',
+      to: DB.config.correoDestino,
+      subject: `Cumplimiento guardia ${fecha} (${turno}) - ${op.nombre}`,
+      pdfBase64: pdfBase64.split(',')[1],
+      filename: `Reporte_${op.nombre.replace(/\s+/g,'_')}_${fecha}_${turno}.pdf`
+    })
+  }).then(()=>toast('Reporte enviado por correo ✓'))
+    .catch(()=>toast('No se pudo enviar. Revisa tu conexión o la configuración del Apps Script.'));
+}
+
+// ---------- Init ----------
+(async function init(){
+  await load();
+  render();
+})();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{/* opcional, no bloquea la app */});
+  });
+}
+</script>
+</body>
+</html>
